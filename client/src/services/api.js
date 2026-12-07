@@ -61,7 +61,7 @@ export const jobsAPI = {
 
 // Applications endpoints
 export const applicationsAPI = {
-  apply: (jobId, coverNote, resumeUrl) => api.post('/applications', { jobId, coverNote, resumeUrl }),
+  apply: (jobId, coverNote) => api.post('/applications', { jobId, coverNote }),
   getMyApplications: () => api.get('/applications/my'),
   getEmployerApplications: () => api.get('/applications/employer'),
   getAllApplications: () => api.get('/applications'),

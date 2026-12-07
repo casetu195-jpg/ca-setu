@@ -78,7 +78,7 @@ export default function ConsentModal() {
                   <span>CA Dwar Privacy Policy</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
-                , including the transparent sharing of my application details and CV with hiring employers.
+                , including the handling of my profile details for platform functionality.
               </span>
             </label>
 

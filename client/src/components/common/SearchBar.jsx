@@ -31,7 +31,7 @@ export default function SearchBar({
         ? '/industrial-training'
         : category === 'ca-jobs'
         ? '/ca-jobs'
-        : '/articleship';
+        : '/jobs';
 
     const params = new URLSearchParams();
     if (query) params.set('q', query);

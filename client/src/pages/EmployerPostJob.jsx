@@ -960,7 +960,7 @@ export default function EmployerPostJob() {
             {formData.applicationMethod === 'internal' && (
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 animate-in fade-in">
                 <p className="font-semibold text-slate-800 mb-0.5">Platform Internal Application</p>
-                Candidates apply directly with their registered CA Dwar student profile and uploaded resume. Applications are saved in the database and manageable in the Admin Dashboard.
+                Candidates apply directly with their registered CA Dwar student profile. Applications are saved in the database and manageable in the Admin Dashboard.
               </div>
             )}
 

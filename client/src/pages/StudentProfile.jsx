@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { initialCities, initialDomains } from '../services/mockData';
-import { User, FileText, CheckCircle2, Save, Upload, Link as LinkIcon, Award } from 'lucide-react';
+import { initialCities } from '../services/mockData';
+import { User, FileText, CheckCircle2, Save, Award } from 'lucide-react';
 
 export default function StudentProfile() {
   const { user, updateStudentProfile } = useAuth();
@@ -17,7 +17,6 @@ export default function StudentProfile() {
     preferredWorkMode: user?.preferredWorkMode || 'Hybrid',
     preferredCities: user?.preferredCities || ['Mumbai', 'Pune'],
     preferredDomains: user?.preferredDomains || ['Private Equity', 'Investment Banking', 'Statutory Audit'],
-    resumeFileName: user?.resumeFileName || 'Aman_Sharma_CA_Final_Resume.pdf',
     linkedin: user?.linkedin || 'https://linkedin.com/in/amansharma-ca',
     bio:
       user?.bio ||
@@ -48,21 +47,10 @@ export default function StudentProfile() {
     }));
   };
 
-  const handleResumeMockUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFormData((prev) => ({
-        ...prev,
-        resumeFileName: file.name,
-        resumeUrl: 'https://casetu.com/resumes/' + file.name,
-      }));
-    }
-  };
-
   const handleSubmit = (e) => {
     e.preventDefault();
     updateStudentProfile(formData);
-    setSuccessMsg('CA Student Profile & Resume updated successfully!');
+    setSuccessMsg('CA Student Profile updated successfully!');
     setTimeout(() => setSuccessMsg(''), 3000);
   };
 
@@ -78,7 +66,7 @@ export default function StudentProfile() {
             My CA Profile & Career Record
           </h1>
           <p className="text-sm text-slate-600">
-            Keep your ICAI stage, groups cleared, and resume up-to-date for hiring partners.
+            Keep your ICAI stage, groups cleared, and career preferences up-to-date.
           </p>
         </div>
 
@@ -218,11 +206,11 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        {/* Card 3: Resume & Professional Bio */}
+        {/* Card 3: Professional Bio & Skills */}
         <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
             <FileText className="w-4 h-4 text-[#176FA8]" />
-            Resume Attachment & Summary
+            Professional Summary &amp; Skills
           </h2>
 
           <div className="space-y-4 text-xs">
@@ -237,34 +225,6 @@ export default function StudentProfile() {
                 onChange={handleChange}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
               />
-            </div>
-
-            {/* Resume Upload Box */}
-            <div className="border border-dashed border-[#176FA8]/40 bg-[#EEF6FC]/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-[#DCE5ED] text-[#176FA8] flex items-center justify-center font-bold">
-                  <FileText className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-[#152B45]">
-                    {formData.resumeFileName}
-                  </p>
-                  <p className="text-slate-500 text-[11px]">
-                    PDF format · Uploaded and ready for one-click applications
-                  </p>
-                </div>
-              </div>
-
-              <label className="px-4 py-2 bg-white border border-[#DCE5ED] hover:bg-slate-50 text-[#173B63] font-semibold rounded-xl text-xs cursor-pointer shadow-2xs transition-colors flex items-center gap-1.5">
-                <Upload className="w-3.5 h-3.5 text-[#176FA8]" />
-                <span>Replace Resume PDF</span>
-                <input
-                  type="file"
-                  accept=".pdf"
-                  onChange={handleResumeMockUpload}
-                  className="hidden"
-                />
-              </label>
             </div>
 
             {/* Skills Tags */}

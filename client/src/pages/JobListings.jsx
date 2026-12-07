@@ -1,17 +1,40 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useLocation, useSearchParams, useNavigate } from 'react-router-dom';
 import { useJobs } from '../context/JobContext';
 import JobCard from '../components/common/JobCard';
 import FilterSidebar from '../components/common/FilterSidebar';
 import SEO from '../components/common/SEO';
-import { Search, SlidersHorizontal, Briefcase, Sparkles, Inbox } from 'lucide-react';
+import {
+  CATEGORY_OPTIONS,
+  getAvailableCities,
+  getAvailableDomains,
+  getStipendLabel,
+  normalizeCityName,
+  resolveCanonicalDomainLabel,
+  filterAndSortJobs,
+  paginateJobs,
+} from '../utils/jobFilters';
+import {
+  Search,
+  SlidersHorizontal,
+  Briefcase,
+  Inbox,
+  X,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+
+const ITEMS_PER_PAGE = 12;
 
 export default function JobListings() {
   const location = useLocation();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { jobs } = useJobs();
+  const { jobs, jobsLoading } = useJobs();
+  const resultsTopRef = useRef(null);
 
-  // Determine category based on route
+  // Determine category based on route or query parameter
   const currentPath = location.pathname;
   const categoryParam = searchParams.get('category');
   const category =
@@ -70,120 +93,231 @@ export default function JobListings() {
       ? '/jobs'
       : '/articleship';
 
-  // Search & Filters state
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
-  const [sortBy, setSortBy] = useState('newest');
+  // Search, Sort, Pagination & Mobile Drawer state
+  const urlQuery = searchParams.get('q') || '';
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setSearchQuery(urlQuery);
+  }
+
+  const sortBy = searchParams.get('sort') || 'newest';
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Parse filters from URL
+  const rawPageParam = parseInt(searchParams.get('page') || '1', 10);
+  const requestedPage = Number.isNaN(rawPageParam) || rawPageParam < 1 ? 1 : rawPageParam;
+
+  // Parse active filters from URL using exact parameter keys
   const selectedFilters = useMemo(() => {
+    const parseValues = (key) => {
+      const vals = searchParams.getAll(key);
+      return vals
+        .flatMap((v) => v.split(','))
+        .map((v) => v.trim())
+        .filter(Boolean);
+    };
+
     return {
-      cities: searchParams.getAll('city'),
-      domains: searchParams.getAll('domain'),
-      workModes: searchParams.getAll('workMode'),
-      groups: searchParams.getAll('group'),
-      firmTypes: searchParams.getAll('firmType'),
+      cities: parseValues('city'),
+      domains: parseValues('domain'),
+      stipends: parseValues('stipend'),
     };
   }, [searchParams]);
 
-  // Keep search input in sync if URL changes
-  useEffect(() => {
-    setSearchQuery(searchParams.get('q') || '');
-  }, [searchParams]);
+  // Dynamic filter options tailored to active category and live dataset
+  const availableCities = useMemo(() => getAvailableCities(jobs, category), [jobs, category]);
+  const availableDomains = useMemo(() => getAvailableDomains(jobs, category), [jobs, category]);
 
-  const handleFilterChange = (group, values) => {
-    const newParams = new URLSearchParams(searchParams);
-    newParams.delete(group.slice(0, -1)); // singular form in query
-    values.forEach((v) => newParams.append(group.slice(0, -1), v));
-    setSearchParams(newParams);
+  // Filter & sort vacancies cleanly using shared filter engine
+  const filteredJobs = useMemo(() => {
+    return filterAndSortJobs(jobs, {
+      category,
+      query: searchQuery,
+      cities: selectedFilters.cities,
+      domains: selectedFilters.domains,
+      stipends: selectedFilters.stipends,
+      sortBy,
+    });
+  }, [jobs, category, searchQuery, selectedFilters, sortBy]);
+
+  // Paginate results
+  const pagination = useMemo(() => {
+    return paginateJobs(filteredJobs, requestedPage, ITEMS_PER_PAGE);
+  }, [filteredJobs, requestedPage]);
+
+  // Handlers
+  const updateUrlParams = (updater, resetPage = true, options = {}) => {
+    setSearchParams(
+      (prev) => {
+        const newParams = new URLSearchParams(prev);
+        updater(newParams);
+        if (resetPage) {
+          newParams.delete('page');
+        }
+        return newParams;
+      },
+      options
+    );
   };
 
-  const handleResetFilters = () => {
-    const newParams = new URLSearchParams();
-    if (searchQuery) newParams.set('q', searchQuery);
-    setSearchParams(newParams);
+  // Debounce syncing typed searchQuery into URL ?q= so fast keystrokes never drop
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed === urlQuery.trim()) return;
+    const timer = setTimeout(() => {
+      setSearchParams(
+        (prev) => {
+          const newParams = new URLSearchParams(prev);
+          if (trimmed) {
+            newParams.set('q', trimmed);
+          } else {
+            newParams.delete('q');
+          }
+          newParams.delete('page');
+          return newParams;
+        },
+        { replace: true }
+      );
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [searchQuery, urlQuery, setSearchParams]);
+
+  const handleFilterChange = (paramKey, values) => {
+    updateUrlParams((params) => {
+      params.delete(paramKey);
+      values.forEach((v) => {
+        if (v) params.append(paramKey, v);
+      });
+    }, true);
+  };
+
+  const handleCategoryChange = (nextCategory) => {
+    const targetOption = CATEGORY_OPTIONS.find((o) => o.value === nextCategory) || CATEGORY_OPTIONS[0];
+    const newParams = new URLSearchParams(searchParams);
+    newParams.delete('category');
+    newParams.delete('page');
+    const qs = newParams.toString();
+    navigate(qs ? `${targetOption.path}?${qs}` : targetOption.path);
+  };
+
+  const handleSearchInputChange = (e) => {
+    setSearchQuery(e.target.value);
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    const newParams = new URLSearchParams(searchParams);
-    if (searchQuery.trim()) {
-      newParams.set('q', searchQuery.trim());
-    } else {
-      newParams.delete('q');
-    }
-    setSearchParams(newParams);
+    updateUrlParams((params) => {
+      if (searchQuery.trim()) {
+        params.set('q', searchQuery.trim());
+      } else {
+        params.delete('q');
+      }
+    }, true);
   };
 
-  // Filter & Sort Logic
-  const filteredJobs = useMemo(() => {
-    return jobs
-      .filter((job) => {
-        // Category check
-        if (category !== 'all' && job.category !== category) return false;
-        // Status check
-        if (job.status !== 'Published') return false;
+  const handleClearSearch = () => {
+    setSearchQuery('');
+    updateUrlParams((params) => {
+      params.delete('q');
+    }, true);
+  };
 
-        // Keyword query
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
-          const matchTitle = job.title.toLowerCase().includes(q);
-          const matchCompany = (job.companyName || '').toLowerCase().includes(q);
-          const matchDomain = job.domain.toLowerCase().includes(q);
-          const matchDesc = job.description.toLowerCase().includes(q);
-          if (!matchTitle && !matchCompany && !matchDomain && !matchDesc) return false;
-        }
+  const handleSortChange = (e) => {
+    const nextSort = e.target.value;
+    updateUrlParams((params) => {
+      if (nextSort && nextSort !== 'newest') {
+        params.set('sort', nextSort);
+      } else {
+        params.delete('sort');
+      }
+    }, true);
+  };
 
-        // City filter
-        if (
-          selectedFilters.cities.length > 0 &&
-          !selectedFilters.cities.some((c) => c.toLowerCase() === job.city.toLowerCase())
-        ) {
-          return false;
-        }
+  const handleResetFilters = () => {
+    setSearchQuery('');
+    setSearchParams(new URLSearchParams());
+    if (category !== 'all') {
+      navigate('/jobs');
+    }
+  };
 
-        // Domain filter
-        if (
-          selectedFilters.domains.length > 0 &&
-          !selectedFilters.domains.some((d) => d.toLowerCase() === job.domain.toLowerCase())
-        ) {
-          return false;
-        }
+  const handlePageChange = (nextPage) => {
+    if (nextPage < 1 || nextPage > pagination.totalPages || nextPage === pagination.currentPage) {
+      return;
+    }
+    updateUrlParams((params) => {
+      if (nextPage === 1) {
+        params.delete('page');
+      } else {
+        params.set('page', String(nextPage));
+      }
+    }, false);
+    if (resultsTopRef.current) {
+      resultsTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
-        // Work mode filter
-        if (
-          selectedFilters.workModes.length > 0 &&
-          !selectedFilters.workModes.includes(job.workMode)
-        ) {
-          return false;
-        }
+  const removeSingleCity = (targetCity) => {
+    const norm = normalizeCityName(targetCity).toLowerCase();
+    handleFilterChange(
+      'city',
+      selectedFilters.cities.filter((c) => normalizeCityName(c).toLowerCase() !== norm)
+    );
+  };
 
-        // Groups filter
-        if (
-          selectedFilters.groups.length > 0 &&
-          !selectedFilters.groups.includes(job.requiredGroups)
-        ) {
-          return false;
-        }
+  const removeSingleDomain = (targetDomain) => {
+    const norm = resolveCanonicalDomainLabel(targetDomain).toLowerCase();
+    handleFilterChange(
+      'domain',
+      selectedFilters.domains.filter((d) => resolveCanonicalDomainLabel(d).toLowerCase() !== norm)
+    );
+  };
 
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'stipend') {
-          return (b.stipendMax || 0) - (a.stipendMax || 0);
-        }
-        // Default newest
-        return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-      });
-  }, [jobs, category, searchQuery, selectedFilters, sortBy]);
+  const removeSingleStipend = (targetStipend) => {
+    handleFilterChange(
+      'stipend',
+      selectedFilters.stipends.filter((s) => s !== targetStipend)
+    );
+  };
+
+  const activeFilterCount =
+    (category !== 'all' ? 1 : 0) +
+    selectedFilters.cities.length +
+    selectedFilters.domains.length +
+    selectedFilters.stipends.length;
+
+  const hasAnyActiveCriteria = activeFilterCount > 0 || Boolean(searchQuery.trim());
+
+  // Build visible page numbers with ellipsis for clean pagination UX
+  const pageNumbers = useMemo(() => {
+    const total = pagination.totalPages;
+    const cur = pagination.currentPage;
+    if (total <= 7) {
+      return Array.from({ length: total }, (_, idx) => idx + 1);
+    }
+    const pages = [1];
+    if (cur > 3) pages.push('ellipsis-start');
+    const start = Math.max(2, cur - 1);
+    const end = Math.min(total - 1, cur + 1);
+    for (let p = start; p <= end; p++) {
+      pages.push(p);
+    }
+    if (cur < total - 2) pages.push('ellipsis-end');
+    pages.push(total);
+    return pages;
+  }, [pagination.totalPages, pagination.currentPage]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <SEO
         title={seoTitle}
         description={seoDescription}
         canonicalPath={seoCanonical}
       />
+
       {/* Page Header */}
       <div className="space-y-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
@@ -199,17 +333,31 @@ export default function JobListings() {
       </div>
 
       {/* Search Bar & Controls Bar */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl p-4 shadow-2xs space-y-4">
+      <div
+        ref={resultsTopRef}
+        className="bg-white border border-[#DCE5ED] rounded-2xl p-4 shadow-2xs space-y-4 scroll-mt-20"
+      >
         <form onSubmit={handleSearchSubmit} className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by role, domain, or skills (e.g. Audit, Ind AS, Private Equity)..."
-              className="w-full pl-11 pr-4 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8] bg-slate-50/50"
+              onChange={handleSearchInputChange}
+              placeholder="Search by role, company, city, or domain (e.g. Audit, Mumbai, EY)..."
+              aria-label="Search vacancies"
+              className="w-full pl-11 pr-9 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8] bg-slate-50/50"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                aria-label="Clear search"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
           <button
             type="submit"
@@ -222,26 +370,50 @@ export default function JobListings() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
           {/* Result Count */}
           <div className="text-slate-600 font-medium">
-            Showing <strong className="text-[#173B63] font-bold">{filteredJobs.length}</strong> matching vacancies
+            {pagination.totalItems === 0 ? (
+              <span>
+                Showing <strong className="text-[#173B63] font-bold">0</strong> matching vacancies
+              </span>
+            ) : (
+              <span>
+                Showing{' '}
+                <strong className="text-[#173B63] font-bold">
+                  {pagination.startIndex + 1}–{pagination.endIndex}
+                </strong>{' '}
+                of <strong className="text-[#173B63] font-bold">{pagination.totalItems}</strong> matching vacancies
+              </span>
+            )}
           </div>
 
           {/* Sort & Mobile Filter Toggle */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             {/* Mobile Filter Button */}
             <button
+              type="button"
               onClick={() => setMobileFilterOpen(true)}
               className="lg:hidden px-3 py-1.5 border border-[#DCE5ED] rounded-lg text-[#152B45] font-semibold flex items-center gap-1.5 hover:bg-slate-50"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#176FA8]" />
-              <span>Filters</span>
+              <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
             </button>
 
+            {hasAnyActiveCriteria && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="px-3 py-1.5 text-[#176FA8] bg-[#EEF6FC] hover:bg-[#DCE5ED]/60 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset Filters</span>
+              </button>
+            )}
+
             {/* Sort Selector */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 ml-auto sm:ml-0">
               <span className="text-slate-500">Sort by:</span>
               <select
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={handleSortChange}
                 className="font-semibold text-[#152B45] bg-transparent border border-slate-200 rounded-lg px-2.5 py-1 text-xs focus:outline-hidden cursor-pointer"
               >
                 <option value="newest">Latest Posted</option>
@@ -250,6 +422,73 @@ export default function JobListings() {
             </div>
           </div>
         </div>
+
+        {/* Active Filter Chips */}
+        {hasAnyActiveCriteria && (
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+            <span className="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+              Active:
+            </span>
+
+            {category !== 'all' && (
+              <button
+                type="button"
+                onClick={() => handleCategoryChange('all')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+              >
+                <span>Category: {CATEGORY_OPTIONS.find((c) => c.value === category)?.label}</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+
+            {searchQuery.trim() && (
+              <button
+                type="button"
+                onClick={handleClearSearch}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[#152B45] border border-slate-200 font-semibold hover:bg-slate-200"
+              >
+                <span>Search: "{searchQuery.trim()}"</span>
+                <X className="w-3 h-3" />
+              </button>
+            )}
+
+            {selectedFilters.cities.map((c) => (
+              <button
+                key={`chip-city-${c}`}
+                type="button"
+                onClick={() => removeSingleCity(c)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+              >
+                <span>City: {normalizeCityName(c)}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+
+            {selectedFilters.domains.map((d) => (
+              <button
+                key={`chip-domain-${d}`}
+                type="button"
+                onClick={() => removeSingleDomain(d)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+              >
+                <span>Domain: {resolveCanonicalDomainLabel(d)}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+
+            {selectedFilters.stipends.map((s) => (
+              <button
+                key={`chip-stipend-${s}`}
+                type="button"
+                onClick={() => removeSingleStipend(s)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+              >
+                <span>{getStipendLabel(s, category)}</span>
+                <X className="w-3 h-3" />
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Main Content Area: Filter Sidebar + Job Results */}
@@ -257,17 +496,26 @@ export default function JobListings() {
         {/* Left Filter Sidebar */}
         <FilterSidebar
           category={category}
+          onCategoryChange={handleCategoryChange}
           selectedFilters={selectedFilters}
           onFilterChange={handleFilterChange}
           onResetFilters={handleResetFilters}
+          availableCities={availableCities}
+          availableDomains={availableDomains}
+          activeFilterCount={activeFilterCount}
+          totalResultsCount={pagination.totalItems}
           isOpenMobile={mobileFilterOpen}
           onCloseMobile={() => setMobileFilterOpen(false)}
-          customDomains={jobs.map((j) => j.domain).filter(Boolean)}
         />
 
-        {/* Job Results Grid */}
-        <div className="flex-1 min-w-0">
-          {filteredJobs.length === 0 ? (
+        {/* Job Results Grid + Pagination */}
+        <div className="flex-1 min-w-0 space-y-6">
+          {jobsLoading && jobs.length === 0 ? (
+            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-3">
+              <div className="w-9 h-9 border-4 border-[#173B63] border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-sm font-semibold text-slate-600">Loading vacancies...</p>
+            </div>
+          ) : pagination.items.length === 0 ? (
             /* Empty State */
             <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-4">
               <div className="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
@@ -277,21 +525,84 @@ export default function JobListings() {
                 No matching opportunities found
               </h3>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
-                We couldn't find any vacancies matching your active filter criteria. Try clearing some filters or searching with a broader keyword.
+                We couldn't find any vacancies matching your active filter criteria. Try removing a filter or resetting to browse all opportunities.
               </p>
               <button
+                type="button"
                 onClick={handleResetFilters}
                 className="px-4 py-2 bg-[#176FA8] text-white text-xs font-semibold rounded-lg hover:bg-[#135d8d] transition-colors"
               >
-                Reset All Filters
+                Reset Filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              {filteredJobs.map((job) => (
-                <JobCard key={job.id} job={job} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {pagination.items.map((job) => (
+                  <JobCard key={job.id} job={job} />
+                ))}
+              </div>
+
+              {/* Pagination Controls */}
+              {pagination.totalPages > 1 && (
+                <nav
+                  aria-label="Vacancy pagination"
+                  className="bg-white border border-[#DCE5ED] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3"
+                >
+                  <span className="text-xs text-slate-500 font-medium">
+                    Page <strong className="text-[#173B63]">{pagination.currentPage}</strong> of{' '}
+                    <strong className="text-[#173B63]">{pagination.totalPages}</strong>
+                  </span>
+
+                  <div className="flex items-center gap-1.5 flex-wrap justify-center">
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(pagination.currentPage - 1)}
+                      disabled={pagination.currentPage === 1}
+                      className="px-3 py-1.5 rounded-lg border border-[#DCE5ED] text-xs font-semibold text-[#173B63] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>Prev</span>
+                    </button>
+
+                    {pageNumbers.map((pageItem) =>
+                      typeof pageItem === 'string' ? (
+                        <span
+                          key={pageItem}
+                          className="px-2 py-1 text-xs text-slate-400 select-none"
+                        >
+                          …
+                        </span>
+                      ) : (
+                        <button
+                          key={pageItem}
+                          type="button"
+                          onClick={() => handlePageChange(pageItem)}
+                          aria-current={pagination.currentPage === pageItem ? 'page' : undefined}
+                          className={`min-w-[32px] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                            pagination.currentPage === pageItem
+                              ? 'bg-[#173B63] text-white shadow-2xs'
+                              : 'border border-[#DCE5ED] text-[#152B45] hover:bg-slate-50'
+                          }`}
+                        >
+                          {pageItem}
+                        </button>
+                      )
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(pagination.currentPage + 1)}
+                      disabled={pagination.currentPage === pagination.totalPages}
+                      className="px-3 py-1.5 rounded-lg border border-[#DCE5ED] text-xs font-semibold text-[#173B63] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                    >
+                      <span>Next</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </nav>
+              )}
+            </>
           )}
         </div>
       </div>

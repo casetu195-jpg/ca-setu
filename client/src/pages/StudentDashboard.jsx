@@ -34,7 +34,7 @@ export default function StudentDashboard() {
   const recommendedJobs = jobs.filter((j) => j.status === 'Published').slice(0, 3);
 
   // Profile completion estimate
-  const completionPercentage = user?.resumeUrl ? 95 : 75;
+  const completionPercentage = user?.name && user?.email && (user?.caStage || user?.city) ? 95 : 75;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -63,7 +63,7 @@ export default function StudentDashboard() {
           className="px-5 py-2.5 bg-white text-[#173B63] hover:bg-[#EEF6FC] font-bold text-xs rounded-xl shadow-xs transition-colors shrink-0 flex items-center gap-2"
         >
           <User className="w-4 h-4 text-[#176FA8]" />
-          <span>Edit CA Profile & Resume</span>
+          <span>Edit CA Profile</span>
         </Link>
       </div>
 

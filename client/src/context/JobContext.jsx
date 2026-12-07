@@ -55,6 +55,7 @@ export function JobProvider({ children }) {
     'ca-jobs': { activeOpenings: 0, applicationsSubmitted: 0 },
   });
   const [categoryStatsLoading, setCategoryStatsLoading] = useState(true);
+  const [jobsLoading, setJobsLoading] = useState(true);
 
   const refreshCategoryStats = async () => {
     try {
@@ -119,6 +120,9 @@ export function JobProvider({ children }) {
       })
       .catch(() => {
         // Fallback to local / cached dataset
+      })
+      .finally(() => {
+        setJobsLoading(false);
       });
 
     // Role-aware application fetching
@@ -156,21 +160,29 @@ export function JobProvider({ children }) {
     } catch {}
   };
 
-  // Sync state to local storage
+  // Sync state to local storage safely
   useEffect(() => {
-    localStorage.setItem('ca_setu_jobs', JSON.stringify(jobs));
+    try {
+      localStorage.setItem('ca_setu_jobs', JSON.stringify(jobs));
+    } catch {}
   }, [jobs]);
 
   useEffect(() => {
-    localStorage.setItem('ca_setu_companies', JSON.stringify(companies));
+    try {
+      localStorage.setItem('ca_setu_companies', JSON.stringify(companies));
+    } catch {}
   }, [companies]);
 
   useEffect(() => {
-    localStorage.setItem('ca_setu_applications', JSON.stringify(applications));
+    try {
+      localStorage.setItem('ca_setu_applications', JSON.stringify(applications));
+    } catch {}
   }, [applications]);
 
   useEffect(() => {
-    localStorage.setItem('ca_setu_saved_jobs', JSON.stringify(savedJobIds));
+    try {
+      localStorage.setItem('ca_setu_saved_jobs', JSON.stringify(savedJobIds));
+    } catch {}
   }, [savedJobIds]);
 
   // Save / Bookmark helpers
@@ -183,7 +195,7 @@ export function JobProvider({ children }) {
   const isJobSaved = (jobId) => savedJobIds.includes(jobId);
 
   // Apply to Job (Internal application to MongoDB Atlas)
-  const applyToJob = async ({ jobId, student, coverNote, resumeUrl }) => {
+  const applyToJob = async ({ jobId, student, coverNote }) => {
     const job = jobs.find((j) => j.id === jobId || j._id === jobId);
     if (!job) throw new Error('Job not found');
 
@@ -198,7 +210,7 @@ export function JobProvider({ children }) {
     }
 
     try {
-      const res = await applicationsAPI.apply(jobId, coverNote, resumeUrl);
+      const res = await applicationsAPI.apply(jobId, coverNote);
       if (res.data?.success && res.data.application) {
         const app = {
           ...res.data.application,
@@ -400,6 +412,7 @@ export function JobProvider({ children }) {
         getCompanyById,
         categoryStats,
         categoryStatsLoading,
+        jobsLoading,
         refreshCategoryStats,
         refreshApplications,
       }}

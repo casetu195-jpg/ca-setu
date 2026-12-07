@@ -7,8 +7,20 @@ import { Application } from '../models/Application.js';
 // @access  Public
 export async function getJobs(req, res, next) {
   try {
-    const { category, city, domain, workMode, groups, q, sort, status } = req.query;
+    const { category, city, domain, workMode, groups, stipend, q, sort, status, page, limit } = req.query;
 
+    const toArray = (val) => {
+      if (!val) return [];
+      const arr = Array.isArray(val) ? val : [val];
+      return arr
+        .flatMap((v) => String(v).split(','))
+        .map((v) => v.trim())
+        .filter(Boolean);
+    };
+
+    const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const andConditions = [];
     const query = {};
     if (status && status !== 'all') {
       query.status = status;
@@ -16,23 +28,58 @@ export async function getJobs(req, res, next) {
       query.status = 'Published';
     }
 
-    if (category) query.category = category;
-    if (city) query.city = new RegExp(city, 'i');
-    if (domain) query.domain = new RegExp(domain, 'i');
+    if (category && category !== 'all') query.category = category;
+
+    const cities = toArray(city);
+    if (cities.length > 0) {
+      const cityRegexes = cities.flatMap((c) => {
+        const lower = c.toLowerCase();
+        if (lower === 'gurugram' || lower === 'gurgaon') {
+          return [{ city: /gurugram/i }, { city: /gurgaon/i }];
+        }
+        return [{ city: new RegExp(escapeRegex(c), 'i') }];
+      });
+      andConditions.push({ $or: cityRegexes });
+    }
+
+    const domains = toArray(domain);
+    if (domains.length > 0) {
+      const domainRegexes = domains.map((d) => {
+        const pattern = escapeRegex(d.replace(/-/g, ' ')).replace(/\s+/g, '[\\s&-]*');
+        return { domain: new RegExp(pattern, 'i') };
+      });
+      andConditions.push({ $or: domainRegexes });
+    }
+
     if (workMode) query.workMode = workMode;
     if (groups) query.requiredGroups = groups;
 
+    const stipends = toArray(stipend);
+    if (stipends.includes('disclosed')) {
+      andConditions.push({
+        $or: [{ stipendMin: { $gt: 0 } }, { stipendMax: { $gt: 0 } }],
+      });
+    }
+
     if (q) {
-      query.$or = [
-        { title: new RegExp(q, 'i') },
-        { companyName: new RegExp(q, 'i') },
-        { domain: new RegExp(q, 'i') },
-        { description: new RegExp(q, 'i') },
-      ];
+      const qRegex = new RegExp(escapeRegex(q.trim()), 'i');
+      andConditions.push({
+        $or: [
+          { title: qRegex },
+          { companyName: qRegex },
+          { domain: qRegex },
+          { city: qRegex },
+          { description: qRegex },
+        ],
+      });
+    }
+
+    if (andConditions.length > 0) {
+      query.$and = andConditions;
     }
 
     let sortOption = { createdAt: -1 };
-    if (sort === 'stipend') sortOption = { stipendMax: -1 };
+    if (sort === 'stipend') sortOption = { stipendMax: -1, stipendMin: -1 };
 
     const jobs = await Job.find(query).populate('companyId').sort(sortOption);
 
@@ -81,9 +128,26 @@ export async function getJobs(req, res, next) {
       return j;
     });
 
+    const total = normalizedJobs.length;
+    if (page !== undefined) {
+      const pageNum = Math.max(1, parseInt(page, 10) || 1);
+      const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 12));
+      const start = (pageNum - 1) * limitNum;
+      const pagedJobs = normalizedJobs.slice(start, start + limitNum);
+      return res.json({
+        success: true,
+        count: pagedJobs.length,
+        total,
+        page: pageNum,
+        totalPages: Math.max(1, Math.ceil(total / limitNum)),
+        jobs: pagedJobs,
+      });
+    }
+
     res.json({
       success: true,
-      count: normalizedJobs.length,
+      count: total,
+      total,
       jobs: normalizedJobs,
     });
   } catch (error) {

@@ -8,7 +8,7 @@ import { Company } from '../models/Company.js';
 // @access  Private (Student)
 export async function applyToJob(req, res, next) {
   try {
-    const { jobId, coverNote, resumeUrl: customResumeUrl } = req.body;
+    const { jobId, coverNote } = req.body;
     const studentId = req.user._id;
 
     // Check if job exists & is published
@@ -39,7 +39,6 @@ export async function applyToJob(req, res, next) {
       attemptsCount: profile?.attemptsCount || 1,
       city: profile?.city || 'Mumbai',
       coverNote: coverNote || '',
-      resumeUrl: customResumeUrl || profile?.resumeUrl || '',
       status: 'Applied',
       statusHistory: [
         { status: 'Applied', note: 'Application submitted on CA Dwar portal' },

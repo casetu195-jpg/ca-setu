@@ -33,7 +33,7 @@ export default function StudentApplications() {
           <FileText className="w-12 h-12 text-slate-300 mx-auto" />
           <h3 className="text-lg font-bold text-[#173B63]">No applications submitted yet</h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto">
-            Browse our verified openings and apply directly using your stored CA profile and resume.
+            Browse our verified openings and apply directly using your CA Dwar profile.
           </p>
           <Link
             to="/articleship"

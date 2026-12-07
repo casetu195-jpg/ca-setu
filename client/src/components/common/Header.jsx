@@ -120,7 +120,7 @@ export default function Header() {
                         className="flex items-center gap-2.5 px-4 py-2 text-sm text-[#152B45] hover:bg-[#EEF6FC] hover:text-[#176FA8]"
                       >
                         <User className="w-4 h-4" />
-                        <span>My CA Profile & Resume</span>
+                        <span>My CA Profile</span>
                       </Link>
                     )}
 

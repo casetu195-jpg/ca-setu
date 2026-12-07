@@ -304,7 +304,12 @@ export default function JobDetails() {
     job.status !== 'Published' ||
     (job.expiresAt && new Date(job.expiresAt) < new Date());
 
-  const rawLink = (job.applicationLink || job.applicationUrl || '').trim();
+  const rawLink = (
+    job.applicationLink ||
+    job.applicationUrl ||
+    (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
+    ''
+  ).trim();
   const destEval = rawLink ? evaluateApplicationDestination(rawLink, displayName) : null;
   const isLinkAllowedAndSupported = destEval ? (destEval.isAllowed && destEval.isSupported) : false;
 
@@ -312,13 +317,13 @@ export default function JobDetails() {
   const hasValidRecruiterEmail = Boolean(job.recruiterEmail && emailRegex.test(job.recruiterEmail.trim()));
 
   // Determine effective application method & labels strictly per CA Dwar rules:
-  // A. External URL / Google Form / LinkedIn: opens external destination, never creates internal applications
+  // A. External URL / Google Form / LinkedIn: opens external destination directly on Apply Now
   // B. Email: opens email client / copy email, never creates internal applications
   // C. Internal: used ONLY when explicitly configured for internal applications
   let appMethod = 'internal';
   let safeExternalUrl = '';
-  let externalButtonLabel = 'Apply on Official Portal ↗';
-  let mobileExternalButtonLabel = 'Apply on Portal ↗';
+  let externalButtonLabel = 'Apply Now ↗';
+  let mobileExternalButtonLabel = 'Apply Now ↗';
 
   if (rawLink) {
     appMethod = 'external';
@@ -331,14 +336,14 @@ export default function JobDetails() {
       lowerLink.includes('typeform.com') ||
       lowerLink.includes('forms.zoho')
     ) {
-      externalButtonLabel = 'Apply via Google Form ↗';
-      mobileExternalButtonLabel = 'Google Form ↗';
+      externalButtonLabel = 'Apply Now (Google Form) ↗';
+      mobileExternalButtonLabel = 'Apply Now ↗';
     } else if (lowerLink.includes('linkedin.com') || lowerLink.includes('lnkd.in')) {
-      externalButtonLabel = 'Apply on LinkedIn ↗';
-      mobileExternalButtonLabel = 'LinkedIn ↗';
+      externalButtonLabel = 'Apply Now (LinkedIn) ↗';
+      mobileExternalButtonLabel = 'Apply Now ↗';
     } else {
-      externalButtonLabel = 'Apply on Official Portal ↗';
-      mobileExternalButtonLabel = 'Apply on Portal ↗';
+      externalButtonLabel = 'Apply Now ↗';
+      mobileExternalButtonLabel = 'Apply Now ↗';
     }
   } else if (hasValidRecruiterEmail || job.applicationMethod === 'email') {
     appMethod = 'email';
@@ -351,7 +356,7 @@ export default function JobDetails() {
   // Email subject and body formatting
   const mailSubject = encodeURIComponent(`Application for ${job.title} - ${displayName}`);
   const mailBody = encodeURIComponent(
-    `Dear Hiring Team at ${displayName},\n\nI am writing to apply for the ${job.title} vacancy listed on CA Dwar (Ref: ${job.id || job._id || id}).\n\nPlease find my resume and professional credentials attached for your review.\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nBest regards,\n${user?.name || '[Your Name]'}`
+    `Dear Hiring Team at ${displayName},\n\nI am writing to express my interest in applying for the ${job.title} vacancy listed on CA Dwar (Ref: ${job.id || job._id || id}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
   );
   const mailtoHref = `mailto:${job.recruiterEmail || ''}?subject=${mailSubject}&body=${mailBody}`;
   const gmailWebHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(job.recruiterEmail || '')}&su=${mailSubject}&body=${mailBody}`;
@@ -605,7 +610,7 @@ export default function JobDetails() {
                 className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
               >
                 <Mail className="w-4 h-4" />
-                <span>Apply via Email (Send CV)</span>
+                <span>Apply via Email</span>
               </button>
             ) : alreadyApplied ? (
               <span className="px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center gap-1.5">
@@ -917,7 +922,7 @@ export default function JobDetails() {
                   className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Apply via Email (Send CV)</span>
+                  <span>Apply via Email</span>
                 </button>
               ) : alreadyApplied ? (
                 <span className="w-full sm:w-auto px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
@@ -989,7 +994,7 @@ export default function JobDetails() {
                   className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Apply via Email (Send CV)</span>
+                  <span>Apply via Email</span>
                 </button>
 
                 {/* Feedback indicator when clicked */}
@@ -1033,7 +1038,7 @@ export default function JobDetails() {
                     {job.recruiterEmail}
                   </div>
                   <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900 leading-relaxed font-medium">
-                    ⚠️ <strong>Important:</strong> Attach your resume/CV before clicking Send. Opening an email draft does not submit your application until you send it.
+                    Note: Opening an email draft does not submit your inquiry until you send the email from your mail client.
                   </div>
                 </div>
               </div>

@@ -1,43 +1,61 @@
 import React from 'react';
-import { initialCities, initialDomains } from '../../services/mockData';
+import {
+  CATEGORY_OPTIONS,
+  getStipendOptionsForCategory,
+  resolveCanonicalDomainLabel,
+  normalizeCityName,
+} from '../../utils/jobFilters';
 import { X, Filter, RotateCcw } from 'lucide-react';
 
 export default function FilterSidebar({
-  category = 'articleship',
+  category = 'all',
+  onCategoryChange,
   selectedFilters,
   onFilterChange,
   onResetFilters,
+  availableCities = [],
+  availableDomains = [],
+  activeFilterCount = 0,
+  totalResultsCount = 0,
   isOpenMobile = false,
   onCloseMobile,
-  customDomains = [],
 }) {
-  const baseDomains =
-    category === 'articleship'
-      ? initialDomains.articleship
-      : category === 'industrial-training'
-      ? initialDomains.industrial
-      : initialDomains.jobs;
+  const stipendOptions = getStipendOptionsForCategory(category);
 
-  const domainsList = Array.from(
-    new Set([...baseDomains, ...customDomains.filter(Boolean)])
+  const selectedCitiesNormalized = (selectedFilters.cities || []).map((c) =>
+    normalizeCityName(c).toLowerCase()
+  );
+  const selectedDomainsNormalized = (selectedFilters.domains || []).map((d) =>
+    resolveCanonicalDomainLabel(d).toLowerCase()
   );
 
-  const workModes = ['On-site', 'Hybrid', 'Remote'];
-  const groupsList = ['Both Groups', 'Group 1', 'Group 2', 'Either Group'];
-  const firmTypes = [
-    'Top 20 National Firm',
-    'Big 4 / Big 6',
-    'Partnership / LLP',
-    'Corporate / MNC',
-    'Boutique Advisory',
-  ];
+  const handleCityToggle = (cityValue) => {
+    const normTarget = normalizeCityName(cityValue).toLowerCase();
+    const current = selectedFilters.cities || [];
+    const exists = current.some((c) => normalizeCityName(c).toLowerCase() === normTarget);
+    const updated = exists
+      ? current.filter((c) => normalizeCityName(c).toLowerCase() !== normTarget)
+      : [...current, cityValue];
+    onFilterChange('city', updated);
+  };
 
-  const handleCheckbox = (group, value) => {
-    const current = selectedFilters[group] || [];
-    const updated = current.includes(value)
-      ? current.filter((v) => v !== value)
-      : [...current, value];
-    onFilterChange(group, updated);
+  const handleDomainToggle = (domainValue) => {
+    const normTarget = resolveCanonicalDomainLabel(domainValue).toLowerCase();
+    const current = selectedFilters.domains || [];
+    const exists = current.some((d) => resolveCanonicalDomainLabel(d).toLowerCase() === normTarget);
+    const updated = exists
+      ? current.filter((d) => resolveCanonicalDomainLabel(d).toLowerCase() !== normTarget)
+      : [...current, domainValue];
+    onFilterChange('domain', updated);
+  };
+
+  const handleStipendToggle = (stipendValue) => {
+    const current = selectedFilters.stipends || [];
+    const exists = current.includes(stipendValue);
+    const updated = exists
+      ? current.filter((s) => s !== stipendValue)
+      : [...current, stipendValue];
+    onFilterChange('stipend', updated);
   };
 
   const content = (
@@ -49,129 +67,165 @@ export default function FilterSidebar({
           <h3 className="text-sm font-bold uppercase tracking-wider text-[#173B63]">
             Filters
           </h3>
+          {activeFilterCount > 0 && (
+            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-[#EEF6FC] text-[#176FA8] rounded-full border border-[#176FA8]/20">
+              {activeFilterCount}
+            </span>
+          )}
         </div>
         <button
+          type="button"
           onClick={onResetFilters}
-          className="text-xs text-[#176FA8] hover:underline flex items-center gap-1 font-medium"
+          className="text-xs text-[#176FA8] hover:underline flex items-center gap-1 font-semibold cursor-pointer"
         >
-          <RotateCcw className="w-3 h-3" /> Reset
+          <RotateCcw className="w-3 h-3" />
+          <span>Reset Filters</span>
         </button>
       </div>
 
-      {/* Filter 1: City */}
+      {/* 1. Job Category */}
       <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-          City / Location
-        </label>
-        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-          {initialCities.map((c) => (
-            <label
-              key={c}
-              className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={(selectedFilters.cities || []).includes(c)}
-                onChange={() => handleCheckbox('cities', c)}
-                className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
-              />
-              <span>{c}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter 2: Domain */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-          Specialization / Domain
-        </label>
-        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-          {domainsList.map((d) => (
-            <label
-              key={d}
-              className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={(selectedFilters.domains || []).includes(d)}
-                onChange={() => handleCheckbox('domains', d)}
-                className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
-              />
-              <span>{d}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
-      {/* Filter 3: Work Mode */}
-      <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-          Work Mode
+        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2.5">
+          1. Job Category
         </label>
         <div className="space-y-1.5">
-          {workModes.map((wm) => (
-            <label
-              key={wm}
-              className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer"
-            >
-              <input
-                type="checkbox"
-                checked={(selectedFilters.workModes || []).includes(wm)}
-                onChange={() => handleCheckbox('workModes', wm)}
-                className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
-              />
-              <span>{wm}</span>
-            </label>
-          ))}
+          {CATEGORY_OPTIONS.map((opt) => {
+            const isSelected = category === opt.value;
+            return (
+              <label
+                key={opt.value}
+                className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                  isSelected
+                    ? 'bg-[#EEF6FC] text-[#173B63] font-bold'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-[#152B45]'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="job-category-filter"
+                  checked={isSelected}
+                  onChange={() => onCategoryChange(opt.value)}
+                  className="text-[#176FA8] focus:ring-[#176FA8] cursor-pointer"
+                />
+                <span>{opt.label}</span>
+              </label>
+            );
+          })}
         </div>
       </div>
 
-      {/* Filter 4: Groups Cleared (For Articleship & Industrial) */}
-      {category !== 'ca-jobs' && (
-        <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-            Groups Cleared
+      {/* 2. Location (City) */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+            2. Location (City)
           </label>
-          <div className="space-y-1.5">
-            {groupsList.map((g) => (
+          {(selectedFilters.cities || []).length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFilterChange('city', [])}
+              className="text-[11px] text-[#176FA8] hover:underline font-medium"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+          {availableCities.map((c) => {
+            const isChecked = selectedCitiesNormalized.includes(normalizeCityName(c).toLowerCase());
+            return (
               <label
-                key={g}
-                className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer"
+                key={c}
+                className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer py-0.5"
               >
                 <input
                   type="checkbox"
-                  checked={(selectedFilters.groups || []).includes(g)}
-                  onChange={() => handleCheckbox('groups', g)}
-                  className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
+                  checked={isChecked}
+                  onChange={() => handleCityToggle(c)}
+                  className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8] cursor-pointer"
                 />
-                <span>{g}</span>
+                <span className={isChecked ? 'font-semibold text-[#173B63]' : ''}>{c}</span>
               </label>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
 
-      {/* Filter 5: Firm / Entity Type */}
+      {/* 3. Domain */}
       <div>
-        <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-          Firm Type
-        </label>
-        <div className="space-y-1.5">
-          {firmTypes.map((ft) => (
-            <label
-              key={ft}
-              className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer"
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+            3. Domain
+          </label>
+          {(selectedFilters.domains || []).length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFilterChange('domain', [])}
+              className="text-[11px] text-[#176FA8] hover:underline font-medium"
             >
-              <input
-                type="checkbox"
-                checked={(selectedFilters.firmTypes || []).includes(ft)}
-                onChange={() => handleCheckbox('firmTypes', ft)}
-                className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
-              />
-              <span>{ft}</span>
-            </label>
-          ))}
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+          {availableDomains.map((d) => {
+            const isChecked = selectedDomainsNormalized.includes(
+              resolveCanonicalDomainLabel(d).toLowerCase()
+            );
+            return (
+              <label
+                key={d}
+                className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer py-0.5"
+              >
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => handleDomainToggle(d)}
+                  className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8] cursor-pointer"
+                />
+                <span className={isChecked ? 'font-semibold text-[#173B63]' : ''}>{d}</span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 4. Stipend / Salary */}
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+            4. {category === 'ca-jobs' ? 'Salary (CTC)' : 'Stipend / Salary'}
+          </label>
+          {(selectedFilters.stipends || []).length > 0 && (
+            <button
+              type="button"
+              onClick={() => onFilterChange('stipend', [])}
+              className="text-[11px] text-[#176FA8] hover:underline font-medium"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          {stipendOptions.map((opt) => {
+            const isChecked = (selectedFilters.stipends || []).includes(opt.value);
+            return (
+              <label
+                key={opt.value}
+                className="flex items-center gap-2 text-xs text-slate-600 hover:text-[#152B45] cursor-pointer py-0.5"
+              >
+                <input
+                  type="checkbox"
+                  checked={isChecked}
+                  onChange={() => handleStipendToggle(opt.value)}
+                  className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8] cursor-pointer"
+                />
+                <span className={isChecked ? 'font-semibold text-[#173B63]' : ''}>
+                  {opt.label}
+                </span>
+              </label>
+            );
+          })}
         </div>
       </div>
     </div>
@@ -180,23 +234,25 @@ export default function FilterSidebar({
   return (
     <>
       {/* Desktop Left Sidebar */}
-      <div className="hidden lg:block w-64 bg-white border border-[#DCE5ED] rounded-xl p-5 shadow-2xs h-fit sticky top-20">
+      <aside className="hidden lg:block w-68 shrink-0 bg-white border border-[#DCE5ED] rounded-xl p-5 shadow-2xs h-fit sticky top-20">
         {content}
-      </div>
+      </aside>
 
-      {/* Mobile Drawer / Bottom Sheet */}
+      {/* Mobile Drawer */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
             className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"
             onClick={onCloseMobile}
           />
-          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-6 overflow-y-auto flex flex-col justify-between">
+          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl p-6 overflow-y-auto flex flex-col justify-between z-10">
             <div>
               <div className="flex items-center justify-between pb-4 border-b border-[#DCE5ED] mb-4">
                 <h3 className="font-bold text-[#173B63]">Filter Vacancies</h3>
                 <button
+                  type="button"
                   onClick={onCloseMobile}
+                  aria-label="Close Filters"
                   className="p-1 rounded-md text-slate-400 hover:text-slate-600"
                 >
                   <X className="w-5 h-5" />
@@ -205,12 +261,20 @@ export default function FilterSidebar({
               {content}
             </div>
 
-            <div className="pt-6 border-t border-[#DCE5ED] mt-6">
+            <div className="pt-6 border-t border-[#DCE5ED] mt-6 flex gap-2">
               <button
-                onClick={onCloseMobile}
-                className="w-full py-2.5 bg-[#173B63] text-white font-semibold text-sm rounded-lg shadow-sm"
+                type="button"
+                onClick={onResetFilters}
+                className="px-4 py-2.5 border border-[#DCE5ED] text-[#173B63] font-semibold text-xs rounded-lg hover:bg-slate-50"
               >
-                Apply Filters
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                className="flex-1 py-2.5 bg-[#173B63] text-white font-semibold text-xs rounded-lg shadow-sm"
+              >
+                Show {totalResultsCount} Vacancies
               </button>
             </div>
           </div>
