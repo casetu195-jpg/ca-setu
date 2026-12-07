@@ -114,11 +114,13 @@ const SUPPORTED_ATS_DOMAINS = [
 function parseUrlDetails(urlStr) {
   if (!urlStr || typeof urlStr !== 'string') return null;
   let trimmed = urlStr.trim();
+  if (!trimmed || /^(javascript|data|vbscript):/i.test(trimmed)) return null;
   if (!/^https?:\/\//i.test(trimmed)) {
     trimmed = 'https://' + trimmed;
   }
   try {
     const parsed = new URL(trimmed);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
     return {
       hostname: parsed.hostname.toLowerCase(),
       pathname: parsed.pathname || '/',
@@ -310,8 +312,9 @@ export default function JobDetails() {
     (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
     ''
   ).trim();
+  const parsedLink = rawLink ? parseUrlDetails(rawLink) : null;
   const destEval = rawLink ? evaluateApplicationDestination(rawLink, displayName) : null;
-  const isLinkAllowedAndSupported = destEval ? (destEval.isAllowed && destEval.isSupported) : false;
+  const isLinkAllowedAndSupported = Boolean(parsedLink && destEval && destEval.isAllowed && destEval.isSupported);
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const hasValidRecruiterEmail = Boolean(job.recruiterEmail && emailRegex.test(job.recruiterEmail.trim()));
@@ -325,10 +328,10 @@ export default function JobDetails() {
   let externalButtonLabel = 'Apply Now ↗';
   let mobileExternalButtonLabel = 'Apply Now ↗';
 
-  if (rawLink) {
+  if (isLinkAllowedAndSupported && parsedLink) {
     appMethod = 'external';
-    safeExternalUrl = /^https?:\/\//i.test(rawLink) ? rawLink : `https://${rawLink}`;
-    const lowerLink = rawLink.toLowerCase();
+    safeExternalUrl = parsedLink.fullUrl;
+    const lowerLink = safeExternalUrl.toLowerCase();
     if (
       lowerLink.includes('forms.gle') ||
       lowerLink.includes('docs.google.com/forms') ||
@@ -347,6 +350,9 @@ export default function JobDetails() {
     }
   } else if (hasValidRecruiterEmail || job.applicationMethod === 'email') {
     appMethod = 'email';
+  } else if (job.applicationMethod === 'external') {
+    appMethod = 'external';
+    safeExternalUrl = '';
   } else if (job.applicationMethod === 'internal') {
     appMethod = 'internal';
   } else {
@@ -595,15 +601,25 @@ export default function JobDetails() {
                 Applications Closed
               </button>
             ) : appMethod === 'external' ? (
-              <a
-                href={safeExternalUrl || '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span>{externalButtonLabel}</span>
-              </a>
+              safeExternalUrl ? (
+                <a
+                  href={safeExternalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  <span>{externalButtonLabel}</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="px-6 py-3 bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed"
+                >
+                  Application Link Unavailable
+                </button>
+              )
             ) : appMethod === 'email' ? (
               <button
                 onClick={handleEmailApply}
@@ -907,15 +923,25 @@ export default function JobDetails() {
                   Applications Closed
                 </button>
               ) : appMethod === 'external' ? (
-                <a
-                  href={safeExternalUrl || '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
-                >
-                  <ExternalLink className="w-4 h-4" />
-                  <span>{externalButtonLabel}</span>
-                </a>
+                safeExternalUrl ? (
+                  <a
+                    href={safeExternalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  >
+                    <ExternalLink className="w-4 h-4" />
+                    <span>{externalButtonLabel}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full sm:w-auto px-6 py-3 bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed"
+                  >
+                    Application Link Unavailable
+                  </button>
+                )
               ) : appMethod === 'email' ? (
                 <button
                   onClick={handleEmailApply}
