@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useJobs } from '../context/JobContext';
 import { useAuth } from '../context/AuthContext';
@@ -7,6 +7,7 @@ import VerifiedBadge from '../components/common/VerifiedBadge';
 import ApplicationModal from '../components/common/ApplicationModal';
 import SEO from '../components/common/SEO';
 import { formatStipend, formatDate } from '../utils/helpers';
+import { trackJobView, trackApplyNowClick } from '../utils/analytics';
 import {
   MapPin,
   Building2,
@@ -234,6 +235,7 @@ export default function JobDetails() {
   const [copyAlert, setCopyAlert] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [emailInitiated, setEmailInitiated] = useState(false);
+  const trackedJobIdRef = useRef(null);
 
   // Fallback direct fetch if job not in memory/cached context
   useEffect(() => {
@@ -256,6 +258,15 @@ export default function JobDetails() {
   }, [id, getJobById]);
 
   const job = localJob;
+
+  // Track unique job listing view once per visited job record
+  useEffect(() => {
+    if (loading || !job) return;
+    const jobKey = String(job.id || job._id || id || '');
+    if (!jobKey || trackedJobIdRef.current === jobKey) return;
+    trackedJobIdRef.current = jobKey;
+    trackJobView(job);
+  }, [loading, job, id]);
 
   if (loading) {
     return (
@@ -376,8 +387,30 @@ export default function JobDetails() {
     }
   };
 
+  const trackExternalApply = () => {
+    trackApplyNowClick({
+      job,
+      method: 'external',
+      destinationType: destEval?.reason || 'external_url',
+    });
+  };
+
+  const handleOpenInternalApply = () => {
+    trackApplyNowClick({
+      job,
+      method: 'internal',
+      destinationType: 'platform_modal',
+    });
+    setIsApplyModalOpen(true);
+  };
+
   const handleEmailApply = (e) => {
     e?.preventDefault();
+    trackApplyNowClick({
+      job,
+      method: 'email',
+      destinationType: 'mailto',
+    });
     setEmailInitiated(true);
     window.location.href = mailtoHref;
   };
@@ -386,12 +419,13 @@ export default function JobDetails() {
     if (isExpired) return;
     if (appMethod === 'external') {
       if (safeExternalUrl) {
+        trackExternalApply();
         window.open(safeExternalUrl, '_blank', 'noopener,noreferrer');
       }
     } else if (appMethod === 'email') {
       handleEmailApply();
     } else {
-      setIsApplyModalOpen(true);
+      handleOpenInternalApply();
     }
   };
 
@@ -606,6 +640,7 @@ export default function JobDetails() {
                   href={safeExternalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={trackExternalApply}
                   className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
                 >
                   <ExternalLink className="w-4 h-4" />
@@ -635,7 +670,7 @@ export default function JobDetails() {
               </span>
             ) : (
               <button
-                onClick={() => setIsApplyModalOpen(true)}
+                onClick={handleOpenInternalApply}
                 className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
               >
                 <Send className="w-4 h-4" />
@@ -928,6 +963,7 @@ export default function JobDetails() {
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={trackExternalApply}
                     className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -957,7 +993,7 @@ export default function JobDetails() {
                 </span>
               ) : (
                 <button
-                  onClick={() => setIsApplyModalOpen(true)}
+                  onClick={handleOpenInternalApply}
                   className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
@@ -996,6 +1032,7 @@ export default function JobDetails() {
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={trackExternalApply}
                     className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -1041,6 +1078,13 @@ export default function JobDetails() {
                   href={gmailWebHref}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() =>
+                    trackApplyNowClick({
+                      job,
+                      method: 'email',
+                      destinationType: 'gmail_web',
+                    })
+                  }
                   className="w-full py-2.5 bg-white border border-[#DCE5ED] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs"
                 >
                   <Mail className="w-3.5 h-3.5 text-red-500" />
@@ -1082,7 +1126,7 @@ export default function JobDetails() {
                 ) : (
                   <>
                     <button
-                      onClick={() => setIsApplyModalOpen(true)}
+                      onClick={handleOpenInternalApply}
                       className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                     >
                       <Send className="w-4 h-4" />
@@ -1143,6 +1187,7 @@ export default function JobDetails() {
                 href={safeExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={trackExternalApply}
                 className="px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -1165,7 +1210,7 @@ export default function JobDetails() {
             </span>
           ) : (
             <button
-              onClick={() => setIsApplyModalOpen(true)}
+              onClick={handleOpenInternalApply}
               className="px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl shadow-xs"
             >
               Apply on CA Dwar

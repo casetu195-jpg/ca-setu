@@ -20,6 +20,7 @@ import Register from './pages/Register';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsOfUse from './pages/TermsOfUse';
 import ConsentModal from './components/common/ConsentModal';
+import AnalyticsManager from './components/common/AnalyticsManager';
 
 // Student Pages
 import StudentDashboard from './pages/StudentDashboard';
@@ -69,6 +70,7 @@ export default function App() {
           <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#152B45]">
             <Header />
             <ConsentModal />
+            <AnalyticsManager />
             <main className="flex-1">
               <Routes>
                 {/* 1. Public Pages */}

@@ -13,8 +13,8 @@ import {
 } from 'lucide-react';
 
 export default function PrivacyPolicy() {
-  const effectiveDate = 'November 18, 2026';
-  const version = '1.1';
+  const effectiveDate = 'December 9, 2026';
+  const version = '1.2';
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#152B45]">
@@ -254,7 +254,10 @@ export default function PrivacyPolicy() {
               <strong>Authentication Services:</strong> Google Identity Services (Google LLC) is used to verify credentials when users choose Google OAuth Sign-In.
             </li>
             <li>
-              <strong>Resume Storage &amp; Document Links:</strong> Resumes submitted by candidates are stored as URL document links (such as cloud-hosted URLs or candidate-provided references) recorded in MongoDB Atlas. CA Dwar does not employ undisclosed third-party document processing vendors.
+              <strong>Analytics Services (Google Analytics 4):</strong> When analytics consent is granted, CA Dwar uses Google Analytics 4 (provided by Google LLC) to measure aggregate website traffic, sessions, page views, referral sources, broad geographic regions (country, state, and city inferred from IP by Google without storing raw visitor IP addresses in standard GA4 reporting), device/browser categories, and anonymized job discovery interactions (such as job views, Apply Now clicks, and sign-up completions). No names, email addresses, phone numbers, passwords, or account identifiers are transmitted to Google Analytics.
+            </li>
+            <li>
+              <strong>Resume Storage &amp; Historical Document Links:</strong> CA Dwar no longer collects or requires resumes for new job applications. Historical candidate document URLs submitted prior to resume removal remain stored in MongoDB Atlas unless deleted upon user request. CA Dwar does not employ undisclosed third-party document processing vendors.
             </li>
           </ul>
           <p className="text-xs text-slate-500">
@@ -268,14 +271,17 @@ export default function PrivacyPolicy() {
             6. Cookies, Local Storage &amp; Tracking Technologies
           </h2>
           <p>
-            CA Dwar is committed to a clean, tracking-free experience for students and recruiters:
+            CA Dwar limits cookies and browser storage strictly to essential platform operation and privacy-conscious aggregate analytics:
           </p>
           <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
             <li>
-              <strong>No Third-Party Advertising Trackers:</strong> CA Dwar does not use third-party behavioral advertising cookies, cross-site tracking pixels (such as Meta Pixel), or invasive ad-targeting scripts.
+              <strong>Google Analytics 4 &amp; Consent Mode:</strong> We use Google Analytics 4 (<code>gtag.js</code>) configured with Google Consent Mode v2 (<code>analytics_storage</code>, while ad-targeting storage remains denied). Analytics cookies (such as <code>_ga</code> and <code>_ga_*</code>) are only activated if you click <strong>Accept Analytics</strong>. You can update or withdraw your analytics preference at any time via the <strong>Analytics Preferences</strong> link in the website footer, which clears analytics cookies and disables further tracking.
             </li>
             <li>
-              <strong>Browser Local Storage:</strong> We utilize modern browser local storage (<code>localStorage</code>) strictly for essential platform functionality: maintaining your authenticated session token (<code>ca_setu_token</code>) and caching user display information (<code>ca_setu_user</code>) so you remain logged in across page refreshes.
+              <strong>No Third-Party Advertising Trackers:</strong> CA Dwar does not use third-party behavioral advertising cookies, cross-site retargeting pixels (such as Meta Pixel), or ad-targeting networks.
+            </li>
+            <li>
+              <strong>Browser Local Storage:</strong> We utilize modern browser local storage (<code>localStorage</code>) strictly for essential platform functionality: maintaining your authenticated session token (<code>ca_setu_token</code>), caching user display information (<code>ca_setu_user</code>), and remembering your analytics consent choice (<code>cadwar_analytics_consent</code>).
             </li>
             <li>
               <strong>Google Identity Cookies:</strong> When you initiate Google Sign-In, Google may set authentication and security cookies governed by Google's independent privacy policy.

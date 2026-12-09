@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useJobs } from '../../context/JobContext';
 import { X, FileText, CheckCircle2, AlertCircle, Send, ArrowRight } from 'lucide-react';
+import { trackApplicationSubmit } from '../../utils/analytics';
 
 export default function ApplicationModal({ job, isOpen, onClose }) {
   const { user, isAuthenticated } = useAuth();
@@ -42,6 +43,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
 
       setSubmitting(false);
       if (res && res.success) {
+        trackApplicationSubmit(job);
         setIsSuccess(true);
       } else {
         setError(res?.message || 'Failed to submit application to database.');

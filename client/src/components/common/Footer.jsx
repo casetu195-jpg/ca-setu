@@ -184,6 +184,14 @@ export default function Footer() {
             <Link to="/terms-of-use" className="hover:text-[#176FA8] underline">
               Terms of Use
             </Link>
+            <span className="text-slate-300">•</span>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('cadwar:open-analytics-consent'))}
+              className="hover:text-[#176FA8] underline cursor-pointer"
+            >
+              Analytics Preferences
+            </button>
           </div>
           <p className="text-center md:text-right max-w-xl text-[11px] text-slate-400">
             <strong>Disclaimer:</strong> CA Dwar is an independent career opportunities platform and is not affiliated, associated, authorized, or endorsed by The Institute of Chartered Accountants of India (ICAI).

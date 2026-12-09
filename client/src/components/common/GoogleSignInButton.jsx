@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { AlertCircle } from 'lucide-react';
+import { trackSignUp } from '../../utils/analytics';
 
 export default function GoogleSignInButton({ isSignUp = false, redirect = '/' }) {
   const { loginWithGoogle } = useAuth();
@@ -27,6 +28,9 @@ export default function GoogleSignInButton({ isSignUp = false, redirect = '/' })
       const result = await loginWithGoogle(response.credential);
       if (result.success) {
         const u = result.user;
+        if (result.isNewUser) {
+          trackSignUp({ method: 'google', role: u.role || 'student' });
+        }
         if (u.role === 'admin') navigate('/admin/dashboard');
         else if (u.role === 'employer') navigate('/employer/dashboard');
         else navigate(redirect === '/' ? '/student/dashboard' : redirect);

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import SEO from '../components/common/SEO';
 import GoogleSignInButton from '../components/common/GoogleSignInButton';
 import { User, Building2, Mail, Lock, Phone, AlertCircle, ArrowRight, ExternalLink } from 'lucide-react';
+import { trackSignUp } from '../utils/analytics';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -63,6 +64,7 @@ export default function Register() {
       });
 
       if (res.success) {
+        trackSignUp({ method: 'email', role });
         if (role === 'employer') {
           navigate('/employer/company');
         } else {
