@@ -127,13 +127,13 @@ export default function Home() {
                 </div>
               </div>
 
-              {/* Stat 2: 2,500+ Applications Submitted */}
+              {/* Stat 2: 3,000+ Applications Submitted */}
               <div className="bg-[#F8FAFC] border border-slate-200/80 rounded-xl p-3 sm:p-4 text-center flex flex-col items-center justify-center">
                 <div className="w-8 h-8 rounded-lg bg-indigo-50 text-[#6366F1] flex items-center justify-center mb-1.5">
                   <Send className="w-4 h-4" />
                 </div>
                 <div className="text-lg sm:text-2xl font-black text-[#173B63] tracking-tight">
-                  2,500+
+                  3,000+
                 </div>
                 <div className="text-[11px] sm:text-xs text-slate-600 font-medium leading-tight mt-0.5">
                   Applications submitted

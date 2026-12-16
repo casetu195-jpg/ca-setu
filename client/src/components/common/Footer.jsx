@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, Phone, ExternalLink, ShieldCheck } from 'lucide-react';
+import { InstagramIcon } from './SocialIcons';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -125,6 +126,18 @@ export default function Footer() {
                     className="hover:text-[#176FA8] font-medium inline-flex items-center gap-1 transition-colors"
                   >
                     <span>CA Dwar on LinkedIn</span>
+                    <ExternalLink className="w-3 h-3 text-slate-400" />
+                  </a>
+                </div>
+                <div className="flex items-center gap-2">
+                  <InstagramIcon className="w-4 h-4 text-[#E1306C] shrink-0 fill-current" />
+                  <a
+                    href="https://www.instagram.com/cadwar.in/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#176FA8] font-medium inline-flex items-center gap-1 transition-colors"
+                  >
+                    <span>@cadwar.in</span>
                     <ExternalLink className="w-3 h-3 text-slate-400" />
                   </a>
                 </div>

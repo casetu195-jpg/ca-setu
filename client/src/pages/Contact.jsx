@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SEO from '../components/common/SEO';
+import { InstagramIcon } from '../components/common/SocialIcons';
 import { Mail, Phone, ExternalLink, Send, CheckCircle2, ShieldCheck, MessageSquare } from 'lucide-react';
 
 export default function Contact() {
@@ -92,6 +93,25 @@ export default function Contact() {
                   className="text-slate-300 hover:text-white inline-flex items-center gap-1 transition-colors underline underline-offset-2"
                 >
                   <span>CA Dwar Company Page</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </a>
+              </div>
+            </div>
+
+            {/* Official Instagram */}
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <InstagramIcon className="w-4 h-4 fill-current text-[#EEF6FC]" />
+              </div>
+              <div>
+                <strong className="block text-white font-semibold">Official Instagram</strong>
+                <a
+                  href="https://www.instagram.com/cadwar.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-white inline-flex items-center gap-1 transition-colors underline underline-offset-2"
+                >
+                  <span>@cadwar.in</span>
                   <ExternalLink className="w-3 h-3 text-slate-400" />
                 </a>
               </div>
