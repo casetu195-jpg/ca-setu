@@ -24,13 +24,13 @@ export default function AdminCompanies() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5ED]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D9E2EC]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             <Building2 className="w-4 h-4" />
             <span>Admin Control Panel</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+          <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
             CA Firm & Corporate KYC Verification
           </h1>
           <p className="text-sm text-slate-600">
@@ -40,7 +40,7 @@ export default function AdminCompanies() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#DCE5ED] shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#D9E2EC] shadow-2xs">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -48,7 +48,7 @@ export default function AdminCompanies() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search firm by name, FRN / CIN, or city..."
-            className="w-full pl-9 pr-3 py-2 text-xs text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 text-xs text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden"
           />
         </div>
 
@@ -57,7 +57,7 @@ export default function AdminCompanies() {
             onClick={() => setFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
               filter === 'all'
-                ? 'bg-[#173B63] text-white'
+                ? 'bg-[#102A43] text-white'
                 : 'bg-slate-100 text-slate-600'
             }`}
           >
@@ -87,10 +87,10 @@ export default function AdminCompanies() {
       </div>
 
       {/* Table of Companies */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl overflow-hidden shadow-2xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-[#F8FAFC] border-b border-[#DCE5ED] text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#F7F8FA] border-b border-[#D9E2EC] text-slate-700 font-bold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-5 py-3.5">Firm / Company</th>
                 <th className="px-4 py-3.5">Type & HQ</th>
@@ -103,7 +103,7 @@ export default function AdminCompanies() {
               {filtered.map((c) => (
                 <tr key={c.id} className="hover:bg-slate-50/70 transition-colors">
                   <td className="px-5 py-4">
-                    <div className="font-bold text-sm text-[#152B45] flex items-center gap-2">
+                    <div className="font-bold text-sm text-[#102A43] flex items-center gap-2">
                       <span>{c.name}</span>
                       {c.isVerified && <VerifiedBadge size="sm" showText={false} />}
                     </div>
@@ -115,7 +115,7 @@ export default function AdminCompanies() {
                     <span className="text-slate-500">{c.city}</span>
                   </td>
 
-                  <td className="px-4 py-4 font-mono font-semibold text-[#173B63]">
+                  <td className="px-4 py-4 font-mono font-semibold text-[#102A43]">
                     {c.registrationNumber}
                   </td>
 

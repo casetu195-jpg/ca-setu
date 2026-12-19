@@ -46,13 +46,13 @@ export default function AdminJobs() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5ED]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D9E2EC]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             <Briefcase className="w-4 h-4" />
             <span>Listing Governance</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+          <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
             Job Posting Moderation Center
           </h1>
           <p className="text-sm text-slate-600">
@@ -62,7 +62,7 @@ export default function AdminJobs() {
 
         <Link
           to="/employer/post-job"
-          className="px-4 py-2.5 bg-[#173B63] hover:bg-[#176FA8] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 self-start sm:self-center"
+          className="px-4 py-2.5 bg-[#102A43] hover:bg-[#176B87] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 self-start sm:self-center"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Post New Opportunity</span>
@@ -70,7 +70,7 @@ export default function AdminJobs() {
       </div>
 
       {/* Filter and Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#DCE5ED] shadow-2xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-[#D9E2EC] shadow-2xs">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -78,7 +78,7 @@ export default function AdminJobs() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by title, domain, or location..."
-            className="w-full pl-9 pr-3 py-2 text-xs text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 text-xs text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden"
           />
         </div>
 
@@ -86,7 +86,7 @@ export default function AdminJobs() {
           <button
             onClick={() => setFilter('all')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold ${
-              filter === 'all' ? 'bg-[#173B63] text-white' : 'bg-slate-100 text-slate-600'
+              filter === 'all' ? 'bg-[#102A43] text-white' : 'bg-slate-100 text-slate-600'
             }`}
           >
             All ({jobs.length})
@@ -119,10 +119,10 @@ export default function AdminJobs() {
       </div>
 
       {/* Jobs Moderation Table */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl overflow-hidden shadow-2xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl overflow-hidden shadow-2xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs text-slate-600">
-            <thead className="bg-[#F8FAFC] border-b border-[#DCE5ED] text-slate-700 font-bold uppercase tracking-wider text-[11px]">
+            <thead className="bg-[#F7F8FA] border-b border-[#D9E2EC] text-slate-700 font-bold uppercase tracking-wider text-[11px]">
               <tr>
                 <th className="px-5 py-3.5">Opportunity Title</th>
                 <th className="px-4 py-3.5">Category & Domain</th>
@@ -135,7 +135,7 @@ export default function AdminJobs() {
               {filteredJobs.map((j) => (
                 <tr key={j.id} className="hover:bg-slate-50/70 transition-colors">
                   <td className="px-5 py-4">
-                    <div className="font-bold text-sm text-[#152B45] flex items-center gap-2">
+                    <div className="font-bold text-sm text-[#102A43] flex items-center gap-2">
                       <span>{j.title}</span>
                       {j.isFeatured && (
                         <span className="text-[10px] font-bold bg-amber-50 text-amber-700 px-1.5 py-0.2 rounded-full border border-amber-200">
@@ -143,7 +143,7 @@ export default function AdminJobs() {
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-[#173B63] block mt-0.5">
+                    <span className="text-xs font-semibold text-[#102A43] block mt-0.5">
                       {j.companyName || (companies.find((c) => c.id === j.companyId)?.name) || 'CA Firm'}
                     </span>
                     <span className="text-[11px] text-slate-400">
@@ -155,12 +155,12 @@ export default function AdminJobs() {
                   </td>
 
                   <td className="px-4 py-4">
-                    <span className="font-semibold text-[#176FA8] block">{j.categoryName}</span>
+                    <span className="font-semibold text-[#176B87] block">{j.categoryName}</span>
                     <span className="text-slate-500">{j.domain}</span>
                   </td>
 
                   <td className="px-4 py-4">
-                    <span className="font-bold text-[#173B63] block">{formatStipend(j)}</span>
+                    <span className="font-bold text-[#102A43] block">{formatStipend(j)}</span>
                     <span className="text-slate-500">{j.city} ({j.workMode})</span>
                   </td>
 
@@ -179,7 +179,7 @@ export default function AdminJobs() {
                     {j.status !== 'Published' ? (
                       <button
                         onClick={() => adminApproveJob(j.id)}
-                        className="px-2.5 py-1 bg-[#173B63] hover:bg-[#176FA8] text-white rounded-lg text-xs font-bold shadow-2xs"
+                        className="px-2.5 py-1 bg-[#102A43] hover:bg-[#176B87] text-white rounded-lg text-xs font-bold shadow-2xs"
                         title="Approve & Publish live"
                       >
                         Approve

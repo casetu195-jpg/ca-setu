@@ -63,7 +63,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
       />
 
       {/* Modal Dialog */}
-      <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#DCE5ED] z-10 animate-in fade-in zoom-in-95">
+      <div className="relative bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-[#D9E2EC] z-10 animate-in fade-in zoom-in-95">
         <button
           onClick={onClose}
           className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100"
@@ -74,10 +74,10 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
         {!isAuthenticated ? (
           /* Not Logged In State */
           <div className="text-center py-4">
-            <div className="w-12 h-12 rounded-full bg-[#EEF6FC] text-[#176FA8] flex items-center justify-center mx-auto mb-3">
+            <div className="w-12 h-12 rounded-full bg-[#EEF4F8] text-[#176B87] flex items-center justify-center mx-auto mb-3">
               <FileText className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-[#173B63] mb-1">
+            <h3 className="text-lg font-bold text-[#102A43] mb-1">
               Sign in to Apply
             </h3>
             <p className="text-sm text-slate-600 mb-6">
@@ -86,13 +86,13 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={() => navigate('/login?redirect=/jobs/' + job.id)}
-                className="px-5 py-2.5 bg-[#173B63] hover:bg-[#176FA8] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors"
+                className="px-5 py-2.5 bg-[#102A43] hover:bg-[#176B87] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors"
               >
                 Log in to Account
               </button>
               <button
                 onClick={() => navigate('/register?role=student')}
-                className="px-5 py-2.5 border border-[#DCE5ED] text-[#152B45] text-sm font-semibold rounded-xl hover:bg-slate-50 transition-colors"
+                className="px-5 py-2.5 border border-[#D9E2EC] text-[#102A43] text-sm font-semibold rounded-xl hover:bg-slate-50 transition-colors"
               >
                 Register as Student
               </button>
@@ -104,7 +104,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
             <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-bold text-[#173B63] mb-1">
+            <h3 className="text-xl font-bold text-[#102A43] mb-1">
               Application Submitted!
             </h3>
             <p className="text-sm text-slate-600 mb-6 max-w-sm mx-auto">
@@ -116,14 +116,14 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
                   onClose();
                   navigate('/student/applications');
                 }}
-                className="w-full sm:w-auto px-5 py-2.5 bg-[#176FA8] text-white text-sm font-semibold rounded-xl shadow-xs flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-5 py-2.5 bg-[#176B87] text-white text-sm font-semibold rounded-xl shadow-xs flex items-center justify-center gap-2"
               >
                 <span>View My Applications</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <button
                 onClick={onClose}
-                className="w-full sm:w-auto px-5 py-2.5 border border-[#DCE5ED] text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50"
+                className="w-full sm:w-auto px-5 py-2.5 border border-[#D9E2EC] text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50"
               >
                 Done
               </button>
@@ -132,7 +132,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
         ) : (
           /* Application Form */
           <div>
-            <h3 className="text-lg font-bold text-[#173B63] mb-1">
+            <h3 className="text-lg font-bold text-[#102A43] mb-1">
               Submit Application
             </h3>
             <p className="text-xs text-slate-500 mb-4">
@@ -157,7 +157,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 {/* Candidate Summary Card */}
-                <div className="bg-[#F8FAFC] border border-[#DCE5ED] rounded-xl p-3.5 space-y-2 text-xs">
+                <div className="bg-[#F7F8FA] border border-[#D9E2EC] rounded-xl p-3.5 space-y-2 text-xs">
                   <div className="flex justify-between items-center text-slate-600">
                     <span className="font-semibold text-slate-800">Applicant:</span>
                     <span>{user.name} ({user.email})</span>
@@ -178,7 +178,7 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
                     value={coverNote}
                     onChange={(e) => setCoverNote(e.target.value)}
                     placeholder="Briefly state your relevant exposure, attempts, or why you are interested in this specific domain..."
-                    className="w-full text-xs text-[#152B45] p-3 rounded-xl border border-[#DCE5ED] focus:border-[#176FA8] focus:outline-hidden"
+                    className="w-full text-xs text-[#102A43] p-3 rounded-xl border border-[#D9E2EC] focus:border-[#176B87] focus:outline-hidden"
                   />
                 </div>
 
@@ -186,14 +186,14 @@ export default function ApplicationModal({ job, isOpen, onClose }) {
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-4 py-2 border border-[#DCE5ED] text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50"
+                    className="px-4 py-2 border border-[#D9E2EC] text-slate-700 text-xs font-semibold rounded-xl hover:bg-slate-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="px-5 py-2 bg-[#173B63] hover:bg-[#176FA8] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-5 py-2 bg-[#102A43] hover:bg-[#176B87] text-white text-xs font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{submitting ? 'Submitting...' : 'Confirm & Submit'}</span>

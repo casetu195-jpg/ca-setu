@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-navy: #173B63;
-  --color-brand-navyDark: #0f2742;
-  --color-brand-blue: #176FA8;
-  --color-brand-blueHover: #135d8d;
-  --color-brand-lightBlue: #EEF6FC;
-  --color-brand-bg: #F8FAFC;
-  --color-brand-text: #152B45;
-  --color-brand-muted: #64748B;
-  --color-brand-success: #16805C;
-  --color-brand-successLight: #E8F5E9;
-  --color-brand-border: #DCE5ED;
-  --color-brand-accent: #E0E7FF;
+  --color-brand-navy: #102A43;
+  --color-brand-navyDark: #0B1F33;
+  --color-brand-blue: #176B87;
+  --color-brand-blueHover: #13576E;
+  --color-brand-lightBlue: #EEF4F8;
+  --color-brand-gold: #D6B25E;
+  --color-brand-bg: #F7F8FA;
+  --color-brand-text: #102A43;
+  --color-brand-muted: #52616B;
+  --color-brand-success: #166534;
+  --color-brand-successLight: #F0FDF4;
+  --color-brand-border: #D9E2EC;
+  --color-brand-accent: #EBF1F5;
 }
 
 body {
@@ -30,12 +31,12 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #F1F4F8;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #BCCCDC;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #829AB1;
 }

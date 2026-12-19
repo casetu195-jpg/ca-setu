@@ -44,13 +44,13 @@ export default function EmployerCompany() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5ED]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D9E2EC]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             <Building2 className="w-4 h-4" />
             <span>Employer Profile & KYC</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+          <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
             CA Firm / Company Verification
           </h1>
           <p className="text-sm text-slate-600">
@@ -75,10 +75,10 @@ export default function EmployerCompany() {
       )}
 
       {/* Compliance Notice */}
-      <div className="p-4 bg-[#EEF6FC] border border-[#176FA8]/20 rounded-2xl flex items-start gap-3 text-xs text-[#152B45]">
-        <ShieldCheck className="w-5 h-5 text-[#176FA8] shrink-0 mt-0.5" />
+      <div className="p-4 bg-[#EEF4F8] border border-[#176B87]/20 rounded-2xl flex items-start gap-3 text-xs text-[#102A43]">
+        <ShieldCheck className="w-5 h-5 text-[#176B87] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <strong className="text-[#173B63] block font-bold">
+          <strong className="text-[#102A43] block font-bold">
             CA Dwar Marketplace Trust Standard (Rule BR-01 & BR-02)
           </strong>
           <p className="text-slate-600 leading-relaxed">
@@ -88,8 +88,8 @@ export default function EmployerCompany() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             Firm Legal & Registration Details
           </h2>
 
@@ -103,7 +103,7 @@ export default function EmployerCompany() {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -115,7 +115,7 @@ export default function EmployerCompany() {
                 name="firmType"
                 value={formData.firmType}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="Top 20 National Firm">Top 20 National Firm</option>
                 <option value="Big 4 / Big 6">Big 4 / Big 6 Network Firm</option>
@@ -134,7 +134,7 @@ export default function EmployerCompany() {
                 name="registrationNumber"
                 value={formData.registrationNumber}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -146,7 +146,7 @@ export default function EmployerCompany() {
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 {initialCities.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -163,7 +163,7 @@ export default function EmployerCompany() {
                 name="address"
                 value={formData.address}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function EmployerCompany() {
                 name="website"
                 value={formData.website}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -189,21 +189,21 @@ export default function EmployerCompany() {
                 rows={4}
                 value={formData.description}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
           </div>
         </div>
 
         {/* Verification Document Upload Box */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             Verification Document (ICAI Constitution Certificate or RoC Incorporation)
           </h2>
-          <div className="border border-dashed border-[#176FA8]/40 bg-[#EEF6FC]/30 rounded-2xl p-6 text-center space-y-3">
-            <ShieldCheck className="w-8 h-8 text-[#176FA8] mx-auto" />
+          <div className="border border-dashed border-[#176B87]/40 bg-[#EEF4F8]/30 rounded-2xl p-6 text-center space-y-3">
+            <ShieldCheck className="w-8 h-8 text-[#176B87] mx-auto" />
             <div>
-              <p className="text-sm font-bold text-[#152B45]">
+              <p className="text-sm font-bold text-[#102A43]">
                 {docUploaded
                   ? 'ICAI_Firm_Constitution_Certificate_2026.pdf (Uploaded)'
                   : 'Upload Certificate of Constitution / MCA Incorporation Certificate'}
@@ -212,8 +212,8 @@ export default function EmployerCompany() {
                 PDF or Scanned Copy · Inspected manually by CA Dwar operations
               </p>
             </div>
-            <label className="inline-block px-4 py-2 bg-white border border-[#DCE5ED] hover:bg-slate-50 text-[#173B63] font-semibold rounded-xl text-xs cursor-pointer shadow-2xs transition-colors">
-              <Upload className="w-3.5 h-3.5 text-[#176FA8] inline mr-1" />
+            <label className="inline-block px-4 py-2 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#102A43] font-semibold rounded-xl text-xs cursor-pointer shadow-2xs transition-colors">
+              <Upload className="w-3.5 h-3.5 text-[#176B87] inline mr-1" />
               <span>Replace Verification Document</span>
               <input
                 type="file"
@@ -228,7 +228,7 @@ export default function EmployerCompany() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-6 py-3 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2"
+            className="px-6 py-3 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             <span>Update Company Profile & Submit</span>

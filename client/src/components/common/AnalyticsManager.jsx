@@ -78,20 +78,20 @@ export default function AnalyticsManager() {
     <aside
       role="dialog"
       aria-label="Analytics and cookie preferences"
-      className="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-xl border border-slate-200 bg-white/95 backdrop-blur shadow-xl p-4 text-[#152B45]"
+      className="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-xl border border-[#D9E2EC] bg-white/95 backdrop-blur shadow-md p-4 text-[#102A43]"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-bold text-[#173B63]">
+          <h3 className="text-sm font-bold text-[#102A43]">
             Analytics Preferences
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
+          <p className="mt-1 text-xs leading-relaxed text-[#52616B]">
             CA Dwar uses privacy-conscious Google Analytics 4 to measure
             aggregate visitor traffic and improve job discovery. We never send
             your name, email, or phone number to analytics.{' '}
             <Link
               to="/privacy-policy"
-              className="text-[#176FA8] underline hover:text-[#152B45]"
+              className="text-[#176B87] underline hover:text-[#102A43]"
             >
               Privacy Policy
             </Link>
@@ -102,7 +102,7 @@ export default function AnalyticsManager() {
           type="button"
           onClick={() => setBannerOpen(false)}
           aria-label="Close analytics preferences"
-          className="text-slate-400 hover:text-slate-600 text-xs font-semibold px-1.5 py-0.5 rounded"
+          className="text-[#52616B] hover:text-[#102A43] text-xs font-semibold px-1.5 py-0.5 rounded"
         >
           ✕
         </button>
@@ -114,8 +114,8 @@ export default function AnalyticsManager() {
           onClick={handleDecline}
           className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
             consent === 'denied'
-              ? 'border-slate-400 bg-slate-100 text-slate-800'
-              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              ? 'border-[#52616B] bg-[#EEF4F8] text-[#102A43]'
+              : 'border-[#D9E2EC] bg-white text-[#52616B] hover:bg-[#F7F8FA]'
           }`}
         >
           Decline
@@ -123,7 +123,7 @@ export default function AnalyticsManager() {
         <button
           type="button"
           onClick={handleAccept}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#173B63] text-white hover:bg-[#176FA8] transition-colors"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#102A43] text-white hover:bg-[#176B87] transition-colors"
         >
           Accept Analytics
         </button>

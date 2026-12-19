@@ -56,13 +56,13 @@ export default function StudentProfile() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5ED]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D9E2EC]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             <User className="w-4 h-4" />
             <span>Profile Management</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63]">
+          <h1 className="text-2xl font-extrabold text-[#102A43]">
             My CA Profile & Career Record
           </h1>
           <p className="text-sm text-slate-600">
@@ -80,9 +80,9 @@ export default function StudentProfile() {
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Card 1: Basic Info */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
-            <User className="w-4 h-4 text-[#176FA8]" />
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
+            <User className="w-4 h-4 text-[#176B87]" />
             Personal & Contact Information
           </h2>
 
@@ -96,7 +96,7 @@ export default function StudentProfile() {
                 name="name"
                 value={formData.name}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -121,7 +121,7 @@ export default function StudentProfile() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -133,7 +133,7 @@ export default function StudentProfile() {
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 {initialCities.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -144,10 +144,10 @@ export default function StudentProfile() {
         </div>
 
         {/* Card 2: CA Academic Record (Crucial for CA Dwar) */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#176FA8]" />
+            <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
+              <Award className="w-4 h-4 text-[#176B87]" />
               ICAI Academic & Articleship Credentials
             </h2>
             <span className="text-[11px] font-bold text-[#16805C] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
@@ -164,7 +164,7 @@ export default function StudentProfile() {
                 name="caStage"
                 value={formData.caStage}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="Inter">CA Intermediate Student</option>
                 <option value="Final">CA Finalist / Trainee</option>
@@ -180,7 +180,7 @@ export default function StudentProfile() {
                 name="groupsCleared"
                 value={formData.groupsCleared}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="Both Groups">Both Groups Cleared</option>
                 <option value="Group 1 Only">Group 1 Cleared</option>
@@ -196,7 +196,7 @@ export default function StudentProfile() {
                 name="attemptsCount"
                 value={formData.attemptsCount}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="1">1st Attempt (Rank / First-Class)</option>
                 <option value="2">2 Attempts</option>
@@ -207,9 +207,9 @@ export default function StudentProfile() {
         </div>
 
         {/* Card 3: Professional Bio & Skills */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#176FA8]" />
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
+            <FileText className="w-4 h-4 text-[#176B87]" />
             Professional Summary &amp; Skills
           </h2>
 
@@ -223,7 +223,7 @@ export default function StudentProfile() {
                 rows={3}
                 value={formData.bio}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -274,7 +274,7 @@ export default function StudentProfile() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-6 py-3 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2"
+            className="px-6 py-3 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             <span>Save Profile Changes</span>

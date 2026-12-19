@@ -18,7 +18,7 @@ export default function TermsOfUse() {
   const version = '1.1';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#152B45]">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#102A43]">
       <SEO
         title="Terms of Use | CA Dwar"
         description="Review the terms and conditions governing platform access, candidate applications, employer vacancy postings, and platform usage on CA Dwar."
@@ -29,7 +29,7 @@ export default function TermsOfUse() {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#176FA8] hover:underline"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#176B87] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Homepage</span>
@@ -37,12 +37,12 @@ export default function TermsOfUse() {
       </div>
 
       {/* Header */}
-      <div className="border-b border-[#DCE5ED] pb-6 space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6FC] border border-[#176FA8]/20 text-[#173B63] text-xs font-bold uppercase tracking-wider">
-          <FileText className="w-3.5 h-3.5 text-[#176FA8]" />
+      <div className="border-b border-[#D9E2EC] pb-6 space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF4F8] border border-[#176B87]/20 text-[#102A43] text-xs font-bold uppercase tracking-wider">
+          <FileText className="w-3.5 h-3.5 text-[#176B87]" />
           <span>Platform Agreement</span>
         </div>
-        <h1 className="text-3xl font-black text-[#173B63] tracking-tight">
+        <h1 className="text-3xl font-black text-[#102A43] tracking-tight">
           CA Dwar Terms of Use
         </h1>
         <p className="text-xs text-slate-500">
@@ -62,20 +62,20 @@ export default function TermsOfUse() {
       </div>
 
       {/* Content Body */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-8 space-y-8 text-sm leading-relaxed text-slate-700 shadow-2xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-8 space-y-8 text-sm leading-relaxed text-slate-700 shadow-2xs">
         {/* Section 1 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             1. Acceptance of Terms
           </h2>
           <p>
-            By accessing, browsing, registering an account, publishing vacancies, or submitting applications on <strong>https://cadwar.in</strong> ("Platform", "we", "us", or "our"), you ("User", "Candidate", or "Employer") acknowledge that you have read, understood, and agreed to be legally bound by these Terms of Use and our companion <Link to="/privacy-policy" className="text-[#176FA8] underline font-medium">Privacy Policy</Link>. If you do not agree to these terms, you must discontinue using the platform immediately.
+            By accessing, browsing, registering an account, publishing vacancies, or submitting applications on <strong>https://cadwar.in</strong> ("Platform", "we", "us", or "our"), you ("User", "Candidate", or "Employer") acknowledge that you have read, understood, and agreed to be legally bound by these Terms of Use and our companion <Link to="/privacy-policy" className="text-[#176B87] underline font-medium">Privacy Policy</Link>. If you do not agree to these terms, you must discontinue using the platform immediately.
           </p>
         </section>
 
         {/* Section 2 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             2. Platform Purpose &amp; Scope of Service
           </h2>
           <p>
@@ -89,7 +89,7 @@ export default function TermsOfUse() {
 
         {/* Section 3 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             3. Candidate User Obligations &amp; Authenticity of Information
           </h2>
           <p>Candidates using CA Dwar agree to the following obligations:</p>
@@ -102,7 +102,7 @@ export default function TermsOfUse() {
 
         {/* Section 4 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             4. Employer &amp; Recruiter Responsibilities
           </h2>
           <p>CA firms, corporations, and recruitment representatives posting opportunities agree that:</p>
@@ -115,9 +115,9 @@ export default function TermsOfUse() {
         </section>
 
         {/* Section 5 */}
-        <section className="space-y-4 p-5 bg-[#F8FAFC] border border-[#DCE5ED] rounded-2xl">
-          <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-[#176FA8]" />
+        <section className="space-y-4 p-5 bg-[#F7F8FA] border border-[#D9E2EC] rounded-2xl">
+          <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-[#176B87]" />
             <span>5. Vacancy Listings &amp; Application Workflows</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -125,14 +125,14 @@ export default function TermsOfUse() {
           </p>
 
           <div className="space-y-3 text-xs">
-            <div className="p-4 bg-white border border-[#DCE5ED] rounded-xl space-y-1.5">
+            <div className="p-4 bg-white border border-[#D9E2EC] rounded-xl space-y-1.5">
               <strong className="text-slate-900 block text-sm">A. Employer-Published Vacancies (Direct Platform Listings)</strong>
               <p className="text-slate-600 leading-relaxed">
                 Vacancies posted directly by registered employers allow candidates to apply via CA Dwar's 1-click application system. When you apply, your profile data and attached resume are transmitted to the hiring employer's dashboard for review.
               </p>
             </div>
 
-            <div className="p-4 bg-white border border-[#DCE5ED] rounded-xl space-y-1.5">
+            <div className="p-4 bg-white border border-[#D9E2EC] rounded-xl space-y-1.5">
               <strong className="text-slate-900 block text-sm">B. Admin-Published &amp; Curated External Vacancies</strong>
               <p className="text-slate-600 leading-relaxed">
                 To maximize opportunity awareness, platform administrators curate vacancies from public corporate career portals, LinkedIn notices, firm announcements, and reputable hiring sources. Depending on the listing:
@@ -150,7 +150,7 @@ export default function TermsOfUse() {
 
         {/* Section 6 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
             <ShieldAlert className="w-4 h-4 text-amber-600" />
             <span>6. No Guarantee of Recruitment Outcomes</span>
           </h2>
@@ -167,7 +167,7 @@ export default function TermsOfUse() {
 
         {/* Section 7 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
             <Ban className="w-4 h-4 text-rose-600" />
             <span>7. Prohibited Conduct &amp; Platform Security</span>
           </h2>
@@ -182,7 +182,7 @@ export default function TermsOfUse() {
 
         {/* Section 8 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             8. Intellectual Property
           </h2>
           <p>
@@ -195,7 +195,7 @@ export default function TermsOfUse() {
 
         {/* Section 9 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             9. Account Suspension &amp; Termination
           </h2>
           <p>
@@ -208,14 +208,14 @@ export default function TermsOfUse() {
             <li>Legal or regulatory directives requiring account restriction.</li>
           </ul>
           <p className="text-xs text-slate-500">
-            Users may terminate their account at any time by submitting an account deletion request to <a href="mailto:hellocadwar@gmail.com" className="text-[#176FA8] underline font-medium">hellocadwar@gmail.com</a>.
+            Users may terminate their account at any time by submitting an account deletion request to <a href="mailto:hellocadwar@gmail.com" className="text-[#176B87] underline font-medium">hellocadwar@gmail.com</a>.
           </p>
         </section>
 
         {/* Section 10 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-            <Scale className="w-4 h-4 text-[#176FA8]" />
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+            <Scale className="w-4 h-4 text-[#176B87]" />
             <span>10. Limitation of Liability</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -239,7 +239,7 @@ export default function TermsOfUse() {
 
         {/* Section 11 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             11. Governing Law &amp; Dispute Resolution
           </h2>
           <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
@@ -252,7 +252,7 @@ export default function TermsOfUse() {
 
         {/* Section 12 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             12. Modifications to Terms of Use
           </h2>
           <p>
@@ -262,7 +262,7 @@ export default function TermsOfUse() {
 
         {/* Section 13 - Contact & Inquiries */}
         <section className="space-y-3 pt-4 border-t border-slate-100">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             13. Official Contact Details
           </h2>
           <p className="text-xs sm:text-sm">
@@ -276,18 +276,18 @@ export default function TermsOfUse() {
               </div>
               <div>
                 <strong className="block text-slate-900 font-bold mb-0.5">Founder / Designated Representative:</strong>
-                <span className="font-semibold text-[#173B63]">Mohit Pandey</span>
+                <span className="font-semibold text-[#102A43]">Mohit Pandey</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
               <div className="flex items-start gap-2">
-                <Mail className="w-4 h-4 text-[#176FA8] shrink-0 mt-0.5" />
+                <Mail className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" />
                 <div>
                   <strong className="block text-slate-900 font-bold mb-0.5">Official Inquiries Email:</strong>
                   <a
                     href="mailto:hellocadwar@gmail.com"
-                    className="text-[#176FA8] hover:text-[#173B63] underline font-medium break-all"
+                    className="text-[#176B87] hover:text-[#102A43] underline font-medium break-all"
                   >
                     hellocadwar@gmail.com
                   </a>
@@ -295,12 +295,12 @@ export default function TermsOfUse() {
               </div>
 
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-[#176FA8] shrink-0 mt-0.5" />
+                <Phone className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" />
                 <div>
                   <strong className="block text-slate-900 font-bold mb-0.5">Official Company Contact Number:</strong>
                   <a
                     href="tel:+917263004376"
-                    className="text-slate-800 hover:text-[#176FA8] font-medium"
+                    className="text-slate-800 hover:text-[#176B87] font-medium"
                   >
                     +91 7263004376
                   </a>

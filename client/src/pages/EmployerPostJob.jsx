@@ -363,13 +363,13 @@ export default function EmployerPostJob() {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
-      <div className="pb-6 border-b border-[#DCE5ED] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pb-6 border-b border-[#D9E2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             {isEditing ? <Edit3 className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
             <span>{isEditing ? 'Opportunity Editor' : 'Vacancy Creator'}</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+          <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
             {isEditing ? 'Edit Opportunity Listing' : 'Post an Opportunity for CA Aspirants'}
           </h1>
           <p className="text-sm text-slate-600">
@@ -402,13 +402,13 @@ export default function EmployerPostJob() {
 
       {/* ADMIN-ONLY: LinkedIn Quick Import Section */}
       {isAdmin && !isEditing && (
-        <div className="bg-gradient-to-r from-blue-50/70 to-indigo-50/70 border border-[#176FA8]/30 rounded-2xl p-6 shadow-2xs space-y-4">
+        <div className="bg-gradient-to-r from-blue-50/70 to-indigo-50/70 border border-[#176B87]/30 rounded-2xl p-6 shadow-2xs space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-[#0077B5] text-white flex items-center justify-center font-bold text-xs">
                 in
               </div>
-              <h2 className="text-base font-bold text-[#173B63]">
+              <h2 className="text-base font-bold text-[#102A43]">
                 Quick Import – LinkedIn Job Post
               </h2>
             </div>
@@ -427,7 +427,7 @@ export default function EmployerPostJob() {
                 value={linkedInText}
                 onChange={(e) => setLinkedInText(e.target.value)}
                 placeholder="Paste the full text of the LinkedIn job post here (e.g. 'Deloitte is hiring CA Article Assistants in Statutory Audit...')..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#152B45] bg-white focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#102A43] bg-white focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -442,7 +442,7 @@ export default function EmployerPostJob() {
                   value={linkedInUrl}
                   onChange={(e) => setLinkedInUrl(e.target.value)}
                   placeholder="https://www.linkedin.com/posts/..."
-                  className="w-full pl-10 pr-3 py-2 text-xs text-[#152B45] bg-white rounded-xl border border-slate-300 focus:border-[#176FA8] focus:outline-hidden"
+                  className="w-full pl-10 pr-3 py-2 text-xs text-[#102A43] bg-white rounded-xl border border-slate-300 focus:border-[#176B87] focus:outline-hidden"
                 />
               </div>
             </div>
@@ -493,8 +493,8 @@ export default function EmployerPostJob() {
       {/* Main Job Form */}
       <form onSubmit={(e) => handleSubmit(e, false)} className="space-y-6">
         {/* Section 1: Company & Classification */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             1. Firm Name & Opportunity Classification
           </h2>
 
@@ -515,7 +515,7 @@ export default function EmployerPostJob() {
                     ? "e.g. Tata 1mg / Hetero / Deloitte / Singhal & Associates CA"
                     : "e.g. BDO India LLP / Deloitte / Singhal & Associates CA"
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden font-semibold text-[#173B63]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden font-semibold text-[#102A43]"
               />
             </div>
 
@@ -531,7 +531,7 @@ export default function EmployerPostJob() {
                 value={formData.title}
                 onChange={handleChange}
                 placeholder="e.g. CA Article Trainee – Statutory Audit & Assurance"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -544,7 +544,7 @@ export default function EmployerPostJob() {
                 name="category"
                 value={formData.category}
                 onChange={handleCategoryChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden font-semibold text-[#173B63]"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden font-semibold text-[#102A43]"
               >
                 <option value="articleship">CA Articleship</option>
                 <option value="industrial-training">CA Industrial Training</option>
@@ -563,7 +563,7 @@ export default function EmployerPostJob() {
                   handleChange(e);
                   if (e.target.value !== 'Other') setCustomDomain('');
                 }}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 {domainsList.map((d) => (
                   <option key={d} value={d}>
@@ -587,7 +587,7 @@ export default function EmployerPostJob() {
                   value={customDomain}
                   onChange={(e) => setCustomDomain(e.target.value)}
                   placeholder="Enter custom domain (e.g. ESG Advisory, Forensic Audit, Crypto Taxation...)"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden font-medium text-[#173B63]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden font-medium text-[#102A43]"
                 />
               </div>
             )}
@@ -595,8 +595,8 @@ export default function EmployerPostJob() {
         </div>
 
         {/* Section 2: Location, Mode & Vacancies */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             2. Location, Work Mode & Vacancies
           </h2>
 
@@ -609,7 +609,7 @@ export default function EmployerPostJob() {
                 name="city"
                 value={formData.city}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 {initialCities.map((c) => (
                   <option key={c} value={c}>
@@ -627,7 +627,7 @@ export default function EmployerPostJob() {
                 name="workMode"
                 value={formData.workMode}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="On-site">On-site (Office / Client)</option>
                 <option value="Hybrid">Hybrid</option>
@@ -645,15 +645,15 @@ export default function EmployerPostJob() {
                 name="openVacancies"
                 value={formData.openVacancies}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
           </div>
         </div>
 
         {/* Section 3: Eligibility & Compensation */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             3. Candidate Eligibility & Compensation
           </h2>
 
@@ -666,7 +666,7 @@ export default function EmployerPostJob() {
                 name="requiredGroups"
                 value={formData.requiredGroups}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="Both Groups">Both Groups Cleared</option>
                 <option value="Group 1">Group 1 Cleared</option>
@@ -685,7 +685,7 @@ export default function EmployerPostJob() {
                 value={formData.attempts}
                 onChange={handleChange}
                 placeholder="e.g. First Attempt Preferred / Max 2 Attempts"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -699,7 +699,7 @@ export default function EmployerPostJob() {
                 value={formData.deadline}
                 onChange={handleChange}
                 placeholder="e.g. 15 days left"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -719,7 +719,7 @@ export default function EmployerPostJob() {
                     ? 'e.g. Qualified Chartered Accountant (ICAI Member)'
                     : 'e.g. CA Intermediate cleared (Both Groups preferred)'
                 }
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
               {formData.category === 'industrial-training' && (
                 <p className="text-[11px] text-slate-500 mt-1">
@@ -738,7 +738,7 @@ export default function EmployerPostJob() {
                 value={formData.stipendMin}
                 onChange={handleChange}
                 placeholder={isAdmin ? 'Leave blank if Not Disclosed' : 'e.g. 15000'}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -752,7 +752,7 @@ export default function EmployerPostJob() {
                 value={formData.stipendMax}
                 onChange={handleChange}
                 placeholder={isAdmin ? 'Leave blank if Not Disclosed' : 'e.g. 25000'}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -764,7 +764,7 @@ export default function EmployerPostJob() {
                 name="stipendPeriod"
                 value={formData.stipendPeriod}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               >
                 <option value="Monthly">Monthly (Stipend)</option>
                 <option value="Per Annum">Per Annum (CTC for Jobs)</option>
@@ -774,8 +774,8 @@ export default function EmployerPostJob() {
         </div>
 
         {/* Section 4: Description, Responsibilities & Skills */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
-          <h2 className="text-base font-bold text-[#173B63]">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
+          <h2 className="text-base font-bold text-[#102A43]">
             4. Role Overview, Responsibilities & Skills
           </h2>
 
@@ -791,7 +791,7 @@ export default function EmployerPostJob() {
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Describe team structure, client exposure, and what the candidate will work on..."
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -805,7 +805,7 @@ export default function EmployerPostJob() {
                 value={formData.responsibilitiesText}
                 onChange={handleChange}
                 placeholder="Conduct statutory testing of revenue and fixed assets&#10;Draft CARO 2020 compliance reports&#10;Interact directly with client controllers"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
@@ -819,16 +819,16 @@ export default function EmployerPostJob() {
                 value={formData.skillsText}
                 onChange={handleChange}
                 placeholder="e.g. Ind AS, Financial Modeling, Advanced Excel, Tally Prime"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
           </div>
         </div>
 
         {/* Section 5: Application Channels & Spotlights */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-5">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-5">
           <div>
-            <h2 className="text-base font-bold text-[#173B63]">
+            <h2 className="text-base font-bold text-[#102A43]">
               5. Candidate Application Channel & Featured Spotlight
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -846,7 +846,7 @@ export default function EmployerPostJob() {
                 <label
                   className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                     formData.applicationMethod === 'external'
-                      ? 'border-[#176FA8] bg-[#EEF6FC] ring-2 ring-[#176FA8]/20'
+                      ? 'border-[#176B87] bg-[#EEF4F8] ring-2 ring-[#176B87]/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
@@ -856,10 +856,10 @@ export default function EmployerPostJob() {
                     value="external"
                     checked={formData.applicationMethod === 'external'}
                     onChange={handleChange}
-                    className="mt-0.5 text-[#176FA8] focus:ring-[#176FA8]"
+                    className="mt-0.5 text-[#176B87] focus:ring-[#176B87]"
                   />
                   <div>
-                    <span className="font-bold text-sm text-[#173B63] block">External Link</span>
+                    <span className="font-bold text-sm text-[#102A43] block">External Link</span>
                     <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
                       Google Form, LinkedIn Job URL, or company career portal
                     </span>
@@ -869,7 +869,7 @@ export default function EmployerPostJob() {
                 <label
                   className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                     formData.applicationMethod === 'email'
-                      ? 'border-[#176FA8] bg-[#EEF6FC] ring-2 ring-[#176FA8]/20'
+                      ? 'border-[#176B87] bg-[#EEF4F8] ring-2 ring-[#176B87]/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
@@ -879,10 +879,10 @@ export default function EmployerPostJob() {
                     value="email"
                     checked={formData.applicationMethod === 'email'}
                     onChange={handleChange}
-                    className="mt-0.5 text-[#176FA8] focus:ring-[#176FA8]"
+                    className="mt-0.5 text-[#176B87] focus:ring-[#176B87]"
                   />
                   <div>
-                    <span className="font-bold text-sm text-[#173B63] block">Apply by Email</span>
+                    <span className="font-bold text-sm text-[#102A43] block">Apply by Email</span>
                     <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
                       Opens candidate's email client addressed directly to recruiter
                     </span>
@@ -892,7 +892,7 @@ export default function EmployerPostJob() {
                 <label
                   className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-all ${
                     formData.applicationMethod === 'internal'
-                      ? 'border-[#176FA8] bg-[#EEF6FC] ring-2 ring-[#176FA8]/20'
+                      ? 'border-[#176B87] bg-[#EEF4F8] ring-2 ring-[#176B87]/20'
                       : 'border-slate-200 hover:border-slate-300 bg-white'
                   }`}
                 >
@@ -902,10 +902,10 @@ export default function EmployerPostJob() {
                     value="internal"
                     checked={formData.applicationMethod === 'internal'}
                     onChange={handleChange}
-                    className="mt-0.5 text-[#176FA8] focus:ring-[#176FA8]"
+                    className="mt-0.5 text-[#176B87] focus:ring-[#176B87]"
                   />
                   <div>
-                    <span className="font-bold text-sm text-[#173B63] block">CA Dwar Portal</span>
+                    <span className="font-bold text-sm text-[#102A43] block">CA Dwar Portal</span>
                     <span className="text-[11px] text-slate-500 block mt-0.5 leading-snug">
                       Direct 1-click candidate apply saved in platform database
                     </span>
@@ -927,7 +927,7 @@ export default function EmployerPostJob() {
                   value={formData.applicationLink}
                   onChange={handleChange}
                   placeholder="https://docs.google.com/forms/... or https://company.com/apply"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
                   Applicants will be redirected safely to this link when clicking "Apply Now".
@@ -948,7 +948,7 @@ export default function EmployerPostJob() {
                   value={formData.recruiterEmail}
                   onChange={handleChange}
                   placeholder="careers@firm.com or hr@company.in"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176FA8] focus:outline-hidden"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
                 />
                 <p className="text-[11px] text-slate-400 mt-1">
                   Clicking "Apply Now" will prepare a prefilled email with the role title and company name addressed to this inbox.
@@ -972,7 +972,7 @@ export default function EmployerPostJob() {
                 name="isFeatured"
                 checked={formData.isFeatured}
                 onChange={handleChange}
-                className="rounded border-slate-300 text-[#176FA8] focus:ring-[#176FA8]"
+                className="rounded border-slate-300 text-[#176B87] focus:ring-[#176B87]"
               />
               <label htmlFor="isFeatured" className="text-xs text-slate-700 font-medium">
                 Mark as <strong>Featured Spotlight</strong> (highlighted with badge across categories and home)
@@ -987,7 +987,7 @@ export default function EmployerPostJob() {
             <button
               type="button"
               onClick={(e) => handleSubmit(e, true)}
-              className="px-5 py-2.5 border border-[#DCE5ED] text-slate-700 font-semibold text-xs rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-1.5"
+              className="px-5 py-2.5 border border-[#D9E2EC] text-slate-700 font-semibold text-xs rounded-xl hover:bg-slate-50 transition-colors flex items-center gap-1.5"
             >
               <Save className="w-4 h-4" />
               <span>Save as Draft</span>
@@ -996,7 +996,7 @@ export default function EmployerPostJob() {
 
           <button
             type="submit"
-            className="px-6 py-2.5 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-6 py-2.5 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Send className="w-4 h-4" />
             <span>{isEditing ? 'Save & Update Opportunity' : 'Publish Opportunity Live'}</span>

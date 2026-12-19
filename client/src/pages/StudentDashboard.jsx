@@ -40,7 +40,7 @@ export default function StudentDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <SEO title="Student Dashboard | CA Dwar" noindex={true} />
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#173B63] to-[#176FA8] rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
+      <div className="bg-gradient-to-r from-[#102A43] to-[#176B87] rounded-3xl p-6 sm:p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-md">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider">
@@ -60,29 +60,29 @@ export default function StudentDashboard() {
 
         <Link
           to="/student/profile"
-          className="px-5 py-2.5 bg-white text-[#173B63] hover:bg-[#EEF6FC] font-bold text-xs rounded-xl shadow-xs transition-colors shrink-0 flex items-center gap-2"
+          className="px-5 py-2.5 bg-white text-[#102A43] hover:bg-[#EEF4F8] font-bold text-xs rounded-xl shadow-xs transition-colors shrink-0 flex items-center gap-2"
         >
-          <User className="w-4 h-4 text-[#176FA8]" />
+          <User className="w-4 h-4 text-[#176B87]" />
           <span>Edit CA Profile</span>
         </Link>
       </div>
 
       {/* Metrics Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Applications
             </span>
-            <FileText className="w-4 h-4 text-[#176FA8]" />
+            <FileText className="w-4 h-4 text-[#176B87]" />
           </div>
-          <div className="text-2xl font-extrabold text-[#173B63]">
+          <div className="text-2xl font-extrabold text-[#102A43]">
             {studentApps.length}
           </div>
           <p className="text-[11px] text-slate-500">Submitted to verified firms</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Shortlisted / Calls
@@ -95,20 +95,20 @@ export default function StudentDashboard() {
           <p className="text-[11px] text-purple-600 font-medium">Active hiring stages</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Saved Bookmarks
             </span>
             <Bookmark className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-extrabold text-[#173B63]">
+          <div className="text-2xl font-extrabold text-[#102A43]">
             {savedJobIds.length}
           </div>
           <p className="text-[11px] text-slate-500">Opportunities saved</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Profile Score
@@ -127,34 +127,34 @@ export default function StudentDashboard() {
         {/* Left Column: Recent Applications */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Clock className="w-5 h-5 text-[#176FA8]" />
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Clock className="w-5 h-5 text-[#176B87]" />
               My Active Applications
             </h2>
             <Link
               to="/student/applications"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               View All ({studentApps.length}) &rarr;
             </Link>
           </div>
 
           {studentApps.length === 0 ? (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-8 text-center space-y-3">
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center space-y-3">
               <FileText className="w-10 h-10 text-slate-300 mx-auto" />
-              <h4 className="text-sm font-bold text-[#173B63]">No applications submitted yet</h4>
+              <h4 className="text-sm font-bold text-[#102A43]">No applications submitted yet</h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 Explore articleship or industrial training openings and apply with one click.
               </p>
               <Link
                 to="/articleship"
-                className="inline-block px-4 py-2 bg-[#176FA8] text-white text-xs font-bold rounded-lg"
+                className="inline-block px-4 py-2 bg-[#176B87] text-white text-xs font-bold rounded-lg"
               >
                 Browse Openings
               </Link>
             </div>
           ) : (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-2xs">
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-2xs">
               {studentApps.slice(0, 4).map((app) => {
                 const job = getJobById(app.jobId);
                 const company = job ? getCompanyById(job.companyId) : null;
@@ -173,7 +173,7 @@ export default function StudentDashboard() {
                           Applied {formatDate(app.appliedDate)}
                         </span>
                       </div>
-                      <h4 className="text-sm font-bold text-[#173B63]">
+                      <h4 className="text-sm font-bold text-[#102A43]">
                         {job?.title || 'CA Trainee Role'}
                       </h4>
                       <p className="text-xs text-slate-500">
@@ -192,7 +192,7 @@ export default function StudentDashboard() {
                       {job && (
                         <Link
                           to={`/jobs/${job.id}`}
-                          className="text-xs font-semibold text-[#176FA8] hover:underline"
+                          className="text-xs font-semibold text-[#176B87] hover:underline"
                         >
                           View Job
                         </Link>
@@ -208,13 +208,13 @@ export default function StudentDashboard() {
         {/* Right Column: Bookmarked Jobs */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
               <Bookmark className="w-5 h-5 text-amber-500" />
               Saved Bookmarks
             </h2>
             <Link
               to="/student/saved-jobs"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               All ({savedJobsList.length}) &rarr;
             </Link>
@@ -222,7 +222,7 @@ export default function StudentDashboard() {
 
           <div className="space-y-3">
             {savedJobsList.length === 0 ? (
-              <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 text-center text-xs text-slate-500">
                 You haven't bookmarked any vacancies yet.
               </div>
             ) : (
@@ -232,19 +232,19 @@ export default function StudentDashboard() {
                   <Link
                     key={job.id}
                     to={`/jobs/${job.id}`}
-                    className="block bg-white border border-[#DCE5ED] rounded-xl p-4 hover:border-[#176FA8] hover:shadow-2xs transition-all space-y-2"
+                    className="block bg-white border border-[#D9E2EC] rounded-xl p-4 hover:border-[#176B87] hover:shadow-2xs transition-all space-y-2"
                   >
                     <div className="flex justify-between items-start">
-                      <h4 className="text-xs font-bold text-[#152B45] line-clamp-1">
+                      <h4 className="text-xs font-bold text-[#102A43] line-clamp-1">
                         {job.title}
                       </h4>
-                      <span className="text-[10px] font-semibold text-[#176FA8] bg-blue-50 px-2 py-0.5 rounded-full shrink-0">
+                      <span className="text-[10px] font-semibold text-[#176B87] bg-blue-50 px-2 py-0.5 rounded-full shrink-0">
                         {job.categoryName}
                       </span>
                     </div>
                     <div className="text-xs text-slate-600 flex justify-between items-center">
                       <span>{comp?.name}</span>
-                      <span className="font-extrabold text-[#173B63]">
+                      <span className="font-extrabold text-[#102A43]">
                         {job.city}
                       </span>
                     </div>
@@ -260,7 +260,7 @@ export default function StudentDashboard() {
       <div className="space-y-4 pt-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-[#173B63]">
+            <h2 className="text-xl font-bold text-[#102A43]">
               Recommended for Your CA Stage
             </h2>
             <p className="text-xs text-slate-500">
@@ -269,7 +269,7 @@ export default function StudentDashboard() {
           </div>
           <Link
             to="/industrial-training"
-            className="text-xs font-bold text-[#176FA8] hover:underline"
+            className="text-xs font-bold text-[#176B87] hover:underline"
           >
             Explore More &rarr;
           </Link>

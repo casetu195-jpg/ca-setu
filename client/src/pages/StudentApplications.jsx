@@ -15,12 +15,12 @@ export default function StudentApplications() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="pb-6 border-b border-[#DCE5ED]">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+      <div className="pb-6 border-b border-[#D9E2EC]">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
           <FileText className="w-4 h-4" />
           <span>Application Tracker</span>
         </div>
-        <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+        <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
           My CA Dwar Applications
         </h1>
         <p className="text-sm text-slate-600">
@@ -29,15 +29,15 @@ export default function StudentApplications() {
       </div>
 
       {myApps.length === 0 ? (
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-4">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-12 text-center space-y-4">
           <FileText className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-lg font-bold text-[#173B63]">No applications submitted yet</h3>
+          <h3 className="text-lg font-bold text-[#102A43]">No applications submitted yet</h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto">
             Browse our verified openings and apply directly using your CA Dwar profile.
           </p>
           <Link
             to="/articleship"
-            className="inline-block px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl"
+            className="inline-block px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl"
           >
             Explore Opportunities
           </Link>
@@ -50,7 +50,7 @@ export default function StudentApplications() {
             return (
               <div
                 key={app.id}
-                className="bg-white border border-[#DCE5ED] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4 hover:border-[#176FA8] transition-colors"
+                className="bg-white border border-[#D9E2EC] rounded-2xl p-5 sm:p-6 shadow-2xs space-y-4 hover:border-[#176B87] transition-colors"
               >
                 {/* Header row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -65,7 +65,7 @@ export default function StudentApplications() {
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold text-[#173B63]">
+                    <h3 className="text-lg font-bold text-[#102A43]">
                       {job?.title || 'CA Trainee Vacancy'}
                     </h3>
                   </div>
@@ -81,7 +81,7 @@ export default function StudentApplications() {
                     {job && (
                       <Link
                         to={`/jobs/${job.id}`}
-                        className="text-xs font-bold text-[#176FA8] hover:underline flex items-center gap-1"
+                        className="text-xs font-bold text-[#176B87] hover:underline flex items-center gap-1"
                       >
                         <span>View Job</span>
                         <ArrowRight className="w-3.5 h-3.5" />

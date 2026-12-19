@@ -53,15 +53,15 @@ export default function EmployerDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <SEO title="Employer Dashboard | CA Dwar" noindex={true} />
       {/* Top Banner with Company Verification Status */}
-      <div className="bg-white border border-[#DCE5ED] rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-white border border-[#D9E2EC] rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#EEF6FC] border border-[#DCE5ED] flex items-center justify-center font-extrabold text-[#173B63] text-xl shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-[#EEF4F8] border border-[#D9E2EC] flex items-center justify-center font-extrabold text-[#102A43] text-xl shrink-0">
             {company.initials || 'MO'}
           </div>
 
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#173B63]">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-[#102A43]">
                 {company.name}
               </h1>
               {company.isVerified ? (
@@ -82,13 +82,13 @@ export default function EmployerDashboard() {
         <div className="flex flex-wrap items-center gap-3">
           <Link
             to="/employer/company"
-            className="px-4 py-2 border border-[#DCE5ED] hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl transition-colors"
+            className="px-4 py-2 border border-[#D9E2EC] hover:bg-slate-50 text-slate-700 font-semibold text-xs rounded-xl transition-colors"
           >
             Company Profile
           </Link>
           <Link
             to="/employer/post-job"
-            className="px-5 py-2 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
+            className="px-5 py-2 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Post New Vacancy</span>
@@ -111,27 +111,27 @@ export default function EmployerDashboard() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Active Jobs
           </span>
-          <div className="text-2xl font-extrabold text-[#173B63]">
+          <div className="text-2xl font-extrabold text-[#102A43]">
             {activeJobs.length}
           </div>
           <p className="text-[11px] text-slate-500">Live & accepting candidates</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Total Applicants
           </span>
-          <div className="text-2xl font-extrabold text-[#176FA8]">
+          <div className="text-2xl font-extrabold text-[#176B87]">
             {employerApplicants.length}
           </div>
           <p className="text-[11px] text-slate-500">Pre-screened CA profiles</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Shortlisted / Calls
           </span>
@@ -141,7 +141,7 @@ export default function EmployerDashboard() {
           <p className="text-[11px] text-purple-600 font-medium">In interview pipeline</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Trust Badge
           </span>
@@ -159,13 +159,13 @@ export default function EmployerDashboard() {
         {/* Left: Active Vacancies */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-[#176FA8]" />
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-[#176B87]" />
               Posted Opportunities ({employerJobs.length})
             </h2>
             <Link
               to="/employer/jobs"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               Manage Listings &rarr;
             </Link>
@@ -173,17 +173,17 @@ export default function EmployerDashboard() {
 
           <div className="space-y-3">
             {employerJobs.length === 0 ? (
-              <div className="bg-white border border-[#DCE5ED] rounded-2xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center text-xs text-slate-500">
                 You haven't posted any vacancies yet.
               </div>
             ) : (
               employerJobs.map((j) => (
                 <div
                   key={j.id}
-                  className="bg-white border border-[#DCE5ED] rounded-xl p-4 flex items-center justify-between gap-3 shadow-2xs"
+                  className="bg-white border border-[#D9E2EC] rounded-xl p-4 flex items-center justify-between gap-3 shadow-2xs"
                 >
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-[#152B45]">{j.title}</h4>
+                    <h4 className="text-sm font-bold text-[#102A43]">{j.title}</h4>
                     <p className="text-xs text-slate-500">
                       {j.categoryName} · {j.city} · {j.applicantCount || 0} applicants
                     </p>
@@ -200,7 +200,7 @@ export default function EmployerDashboard() {
                     </span>
                     <Link
                       to={`/jobs/${j.id}`}
-                      className="text-xs text-[#176FA8] font-bold hover:underline"
+                      className="text-xs text-[#176B87] font-bold hover:underline"
                     >
                       View
                     </Link>
@@ -214,13 +214,13 @@ export default function EmployerDashboard() {
         {/* Right: Recent Applicants Pipeline */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Users className="w-5 h-5 text-[#176FA8]" />
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Users className="w-5 h-5 text-[#176B87]" />
               Candidate Pipeline ({employerApplicants.length})
             </h2>
             <Link
               to="/employer/applicants"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               Open Pipeline Dashboard &rarr;
             </Link>
@@ -228,17 +228,17 @@ export default function EmployerDashboard() {
 
           <div className="space-y-3">
             {employerApplicants.length === 0 ? (
-              <div className="bg-white border border-[#DCE5ED] rounded-2xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center text-xs text-slate-500">
                 No candidate applications received yet.
               </div>
             ) : (
               employerApplicants.slice(0, 4).map((app) => (
                 <div
                   key={app.id}
-                  className="bg-white border border-[#DCE5ED] rounded-xl p-4 flex items-center justify-between gap-3 shadow-2xs"
+                  className="bg-white border border-[#D9E2EC] rounded-xl p-4 flex items-center justify-between gap-3 shadow-2xs"
                 >
                   <div className="space-y-1">
-                    <h4 className="text-sm font-bold text-[#152B45]">
+                    <h4 className="text-sm font-bold text-[#102A43]">
                       {app.studentName}
                     </h4>
                     <p className="text-xs text-slate-500">

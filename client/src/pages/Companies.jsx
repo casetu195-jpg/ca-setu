@@ -29,11 +29,11 @@ export default function Companies() {
       />
       {/* Header */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
           <Building2 className="w-4 h-4" />
           <span>Employer Directory</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#173B63]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102A43]">
           Verified CA Firms & Corporate Employers
         </h1>
         <p className="text-sm text-slate-600 max-w-2xl">
@@ -42,7 +42,7 @@ export default function Companies() {
       </div>
 
       {/* Search and Filters */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#DCE5ED] shadow-2xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#D9E2EC] shadow-2xs">
         <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -50,7 +50,7 @@ export default function Companies() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search firms by name or specialization..."
-            className="w-full pl-9 pr-3 py-2 text-xs text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden"
+            className="w-full pl-9 pr-3 py-2 text-xs text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden"
           />
         </div>
 
@@ -59,7 +59,7 @@ export default function Companies() {
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="text-xs font-semibold text-[#152B45] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-hidden cursor-pointer"
+            className="text-xs font-semibold text-[#102A43] bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-hidden cursor-pointer"
           >
             <option value="all">Pan-India (All Cities)</option>
             <option value="Mumbai">Mumbai</option>
@@ -80,11 +80,11 @@ export default function Companies() {
             <div
               key={company.id}
               onClick={() => navigate(`/companies/${company.id}`)}
-              className="group bg-white border border-[#DCE5ED] rounded-2xl p-6 hover:border-[#176FA8] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+              className="group bg-white border border-[#D9E2EC] rounded-2xl p-6 hover:border-[#176B87] hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#173B63] overflow-hidden text-base shadow-2xs">
+                  <div className="w-14 h-14 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-[#102A43] overflow-hidden text-base shadow-2xs">
                     {company.logo ? (
                       <img
                         src={company.logo}
@@ -111,7 +111,7 @@ export default function Companies() {
                 </div>
 
                 <div>
-                  <h3 className="text-base font-bold text-[#152B45] group-hover:text-[#176FA8] transition-colors line-clamp-1">
+                  <h3 className="text-base font-bold text-[#102A43] group-hover:text-[#176B87] transition-colors line-clamp-1">
                     {company.name}
                   </h3>
                   <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1">
@@ -128,10 +128,10 @@ export default function Companies() {
               </div>
 
               <div className="pt-4 border-t border-slate-100 mt-5 flex items-center justify-between text-xs">
-                <span className="font-extrabold text-[#173B63] bg-[#EEF6FC] px-2.5 py-1 rounded-lg">
+                <span className="font-extrabold text-[#102A43] bg-[#EEF4F8] px-2.5 py-1 rounded-lg">
                   {compJobs.length} Active Openings
                 </span>
-                <span className="text-[#176FA8] font-bold group-hover:underline">
+                <span className="text-[#176B87] font-bold group-hover:underline">
                   View Profile &rarr;
                 </span>
               </div>

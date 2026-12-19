@@ -21,8 +21,8 @@ export default function CompanyDetails() {
           canonicalPath={`/companies/${id}`}
           noindex={true}
         />
-        <h2 className="text-2xl font-bold text-[#173B63]">Company Not Found</h2>
-        <Link to="/companies" className="text-[#176FA8] underline">
+        <h2 className="text-2xl font-bold text-[#102A43]">Company Not Found</h2>
+        <Link to="/companies" className="text-[#176B87] underline">
           Browse all verified companies
         </Link>
       </div>
@@ -45,18 +45,18 @@ export default function CompanyDetails() {
       />
       {/* Breadcrumbs */}
       <nav className="flex items-center gap-1.5 text-xs text-slate-500">
-        <Link to="/" className="hover:text-[#176FA8]">Home</Link>
+        <Link to="/" className="hover:text-[#176B87]">Home</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-        <Link to="/companies" className="hover:text-[#176FA8]">Companies</Link>
+        <Link to="/companies" className="hover:text-[#176B87]">Companies</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-[#152B45] font-semibold">{company.name}</span>
+        <span className="text-[#102A43] font-semibold">{company.name}</span>
       </nav>
 
       {/* Hero Profile Card */}
-      <div className="bg-white border border-[#DCE5ED] rounded-3xl p-6 sm:p-8 shadow-xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-3xl p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pb-6 border-b border-slate-100">
           <div className="flex items-start gap-5">
-            <div className="w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center font-extrabold text-2xl text-[#173B63] overflow-hidden shadow-2xs">
+            <div className="w-20 h-20 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center font-extrabold text-2xl text-[#102A43] overflow-hidden shadow-2xs">
               {company.logo ? (
                 <img
                   src={company.logo}
@@ -75,7 +75,7 @@ export default function CompanyDetails() {
 
             <div className="space-y-1.5">
               <div className="flex items-center flex-wrap gap-2">
-                <h1 className="text-2xl font-extrabold text-[#152B45]">
+                <h1 className="text-2xl font-extrabold text-[#102A43]">
                   {company.name}
                 </h1>
                 {company.isVerified && <VerifiedBadge size="md" />}
@@ -89,7 +89,7 @@ export default function CompanyDetails() {
                   {company.city}
                 </span>
                 <span>·</span>
-                <span className="font-mono text-[#173B63]">FRN: {company.registrationNumber}</span>
+                <span className="font-mono text-[#102A43]">FRN: {company.registrationNumber}</span>
               </div>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function CompanyDetails() {
               href={company.website}
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2 border border-[#DCE5ED] hover:bg-slate-50 text-[#176FA8] font-semibold text-xs rounded-xl transition-colors flex items-center gap-1.5 self-start sm:self-center"
+              className="px-4 py-2 border border-[#D9E2EC] hover:bg-slate-50 text-[#176B87] font-semibold text-xs rounded-xl transition-colors flex items-center gap-1.5 self-start sm:self-center"
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Official Website</span>
@@ -123,14 +123,14 @@ export default function CompanyDetails() {
       {/* Active Vacancies Section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold text-[#173B63] flex items-center gap-2">
-            <Briefcase className="w-5 h-5 text-[#176FA8]" />
+          <h2 className="text-xl font-bold text-[#102A43] flex items-center gap-2">
+            <Briefcase className="w-5 h-5 text-[#176B87]" />
             Active Opportunities at {company.name} ({companyJobs.length})
           </h2>
         </div>
 
         {companyJobs.length === 0 ? (
-          <div className="bg-white border border-[#DCE5ED] rounded-2xl p-10 text-center text-xs text-slate-500">
+          <div className="bg-white border border-[#D9E2EC] rounded-2xl p-10 text-center text-xs text-slate-500">
             No active vacancies currently open at this firm. Check back soon.
           </div>
         ) : (

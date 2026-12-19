@@ -30,13 +30,13 @@ export default function EmployerJobs() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5ED]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#D9E2EC]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
             <Briefcase className="w-4 h-4" />
             <span>Job Inventory</span>
           </div>
-          <h1 className="text-2xl font-extrabold text-[#173B63] mt-1">
+          <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
             Manage Posted Vacancies
           </h1>
           <p className="text-sm text-slate-600">
@@ -46,7 +46,7 @@ export default function EmployerJobs() {
 
         <Link
           to="/employer/post-job"
-          className="px-5 py-2.5 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 self-start sm:self-center"
+          className="px-5 py-2.5 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-1.5 self-start sm:self-center"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Post New Opportunity</span>
@@ -54,21 +54,21 @@ export default function EmployerJobs() {
       </div>
 
       {employerJobs.length === 0 ? (
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-4">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-12 text-center space-y-4">
           <Briefcase className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-lg font-bold text-[#173B63]">No job postings found</h3>
+          <h3 className="text-lg font-bold text-[#102A43]">No job postings found</h3>
           <p className="text-sm text-slate-500 max-w-md mx-auto">
             You haven't posted any articleship or job openings yet. Create your first listing now.
           </p>
           <Link
             to="/employer/post-job"
-            className="inline-block px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl"
+            className="inline-block px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl"
           >
             Create Opportunity
           </Link>
         </div>
       ) : (
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl overflow-hidden shadow-2xs divide-y divide-slate-100">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl overflow-hidden shadow-2xs divide-y divide-slate-100">
           {employerJobs.map((job) => (
             <div
               key={job.id}
@@ -83,7 +83,7 @@ export default function EmployerJobs() {
                   >
                     {job.status}
                   </span>
-                  <span className="text-xs font-semibold text-[#176FA8] bg-[#EEF6FC] px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold text-[#176B87] bg-[#EEF4F8] px-2 py-0.5 rounded-full">
                     {job.categoryName}
                   </span>
                   <span className="text-xs text-slate-400">·</span>
@@ -92,12 +92,12 @@ export default function EmployerJobs() {
                   </span>
                 </div>
 
-                <h3 className="text-base font-bold text-[#152B45]">
+                <h3 className="text-base font-bold text-[#102A43]">
                   {job.title}
                 </h3>
 
                 <div className="flex items-center gap-4 text-xs text-slate-500">
-                  <span className="font-extrabold text-[#173B63]">{formatStipend(job)}</span>
+                  <span className="font-extrabold text-[#102A43]">{formatStipend(job)}</span>
                   <span>·</span>
                   <span>{job.domain}</span>
                   <span>·</span>
@@ -109,7 +109,7 @@ export default function EmployerJobs() {
               <div className="flex items-center flex-wrap gap-2.5 self-start lg:self-center">
                 <Link
                   to={`/employer/applicants?jobId=${job.id}`}
-                  className="px-3.5 py-2 bg-[#EEF6FC] text-[#176FA8] hover:bg-[#176FA8] hover:text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
+                  className="px-3.5 py-2 bg-[#EEF4F8] text-[#176B87] hover:bg-[#176B87] hover:text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
                 >
                   <Users className="w-3.5 h-3.5" />
                   <span>{job.applicantCount || 0} Candidates</span>
@@ -150,7 +150,7 @@ export default function EmployerJobs() {
 
                 <Link
                   to={`/employer/post-job?edit=${job.id}`}
-                  className="p-2 text-slate-500 hover:text-[#176FA8]"
+                  className="p-2 text-slate-500 hover:text-[#176B87]"
                   title="Edit Opportunity"
                 >
                   <Edit3 className="w-4 h-4" />
@@ -170,7 +170,7 @@ export default function EmployerJobs() {
 
                 <Link
                   to={`/jobs/${job.id}`}
-                  className="p-2 text-slate-400 hover:text-[#176FA8]"
+                  className="p-2 text-slate-400 hover:text-[#176B87]"
                   title="View Public Page"
                 >
                   <ExternalLink className="w-4 h-4" />

@@ -44,11 +44,11 @@ export default function Login() {
         {/* Top Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-[#173B63] flex items-center justify-center text-white font-bold text-xl">
+            <div className="w-10 h-10 rounded-xl bg-[#102A43] flex items-center justify-center text-white font-bold text-xl">
               CD
             </div>
           </Link>
-          <h1 className="text-2xl font-extrabold text-[#173B63]">
+          <h1 className="text-2xl font-extrabold text-[#102A43]">
             Welcome Back to CA Dwar
           </h1>
           <p className="text-sm text-slate-600">
@@ -57,7 +57,7 @@ export default function Login() {
         </div>
 
         {/* Secure Form */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-8 shadow-xs space-y-5">
           {error && (
             <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -91,7 +91,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. name@domain.com"
-                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                 />
               </div>
             </div>
@@ -110,7 +110,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                  className="w-full pl-10 pr-3 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                 />
               </div>
             </div>
@@ -118,7 +118,7 @@ export default function Login() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-[#173B63] hover:bg-[#176FA8] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
             >
               <span>{loading ? 'Authenticating...' : 'Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -127,7 +127,7 @@ export default function Login() {
 
           <div className="pt-6 border-t border-slate-100 text-center text-xs text-slate-500 mt-6">
             Don't have an account yet?{' '}
-            <Link to="/register" className="font-bold text-[#176FA8] hover:underline">
+            <Link to="/register" className="font-bold text-[#176B87] hover:underline">
               Create an Account
             </Link>
           </div>

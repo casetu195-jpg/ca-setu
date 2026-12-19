@@ -28,7 +28,7 @@ export default function AdminDashboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <SEO title="Admin Governance Dashboard | CA Dwar" noindex={true} />
       {/* Top Header */}
-      <div className="bg-[#173B63] text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-[#102A43] text-white rounded-3xl p-6 sm:p-8 shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider">
@@ -49,13 +49,13 @@ export default function AdminDashboard() {
         <div className="flex items-center gap-3">
           <Link
             to="/admin/companies"
-            className="px-4 py-2 bg-white text-[#173B63] hover:bg-slate-100 font-bold text-xs rounded-xl transition-colors"
+            className="px-4 py-2 bg-white text-[#102A43] hover:bg-slate-100 font-bold text-xs rounded-xl transition-colors"
           >
             Verification Queue ({pendingCompanies.length})
           </Link>
           <Link
             to="/admin/jobs"
-            className="px-4 py-2 bg-[#176FA8] hover:bg-[#135d8d] text-white font-bold text-xs rounded-xl transition-colors"
+            className="px-4 py-2 bg-[#176B87] hover:bg-[#13576E] text-white font-bold text-xs rounded-xl transition-colors"
           >
             Job Moderation ({pendingJobs.length})
           </Link>
@@ -64,7 +64,7 @@ export default function AdminDashboard() {
 
       {/* Metric Cards Grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Pending Firm Verifications
           </span>
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
           <p className="text-[11px] text-amber-700 font-medium">Awaiting FRN check</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Verified CA Firms
           </span>
@@ -84,21 +84,21 @@ export default function AdminDashboard() {
           <p className="text-[11px] text-emerald-600 font-medium">Authorized to publish</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Live Published Jobs
           </span>
-          <div className="text-2xl font-extrabold text-[#173B63]">
+          <div className="text-2xl font-extrabold text-[#102A43]">
             {publishedJobs.length}
           </div>
           <p className="text-[11px] text-slate-500">Active marketplace listings</p>
         </div>
 
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-1">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Total Applications
           </span>
-          <div className="text-2xl font-extrabold text-[#176FA8]">
+          <div className="text-2xl font-extrabold text-[#176B87]">
             {applications.length}
           </div>
           <p className="text-[11px] text-slate-500">Throughput submitted</p>
@@ -110,13 +110,13 @@ export default function AdminDashboard() {
         {/* Left: Pending Firm Verifications */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-[#176FA8]" />
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Building2 className="w-5 h-5 text-[#176B87]" />
               CA Firm Verification Queue ({pendingCompanies.length})
             </h2>
             <Link
               to="/admin/companies"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               All Companies &rarr;
             </Link>
@@ -124,7 +124,7 @@ export default function AdminDashboard() {
 
           <div className="space-y-3">
             {pendingCompanies.length === 0 ? (
-              <div className="bg-white border border-[#DCE5ED] rounded-2xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center text-xs text-slate-500">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
                 All employer verification requests are currently clear!
               </div>
@@ -132,15 +132,15 @@ export default function AdminDashboard() {
               pendingCompanies.map((c) => (
                 <div
                   key={c.id}
-                  className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-3"
+                  className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h4 className="text-base font-bold text-[#152B45]">{c.name}</h4>
+                      <h4 className="text-base font-bold text-[#102A43]">{c.name}</h4>
                       <p className="text-xs text-slate-500">
                         {c.firmType} · {c.city}
                       </p>
-                      <p className="text-xs font-semibold text-[#173B63] mt-1">
+                      <p className="text-xs font-semibold text-[#102A43] mt-1">
                         FRN / CIN: {c.registrationNumber}
                       </p>
                     </div>
@@ -178,13 +178,13 @@ export default function AdminDashboard() {
         {/* Right: Pending Job Listings */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-[#176FA8]" />
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-[#176B87]" />
               Job Moderation Queue ({pendingJobs.length})
             </h2>
             <Link
               to="/admin/jobs"
-              className="text-xs font-bold text-[#176FA8] hover:underline"
+              className="text-xs font-bold text-[#176B87] hover:underline"
             >
               All Jobs &rarr;
             </Link>
@@ -192,7 +192,7 @@ export default function AdminDashboard() {
 
           <div className="space-y-3">
             {pendingJobs.length === 0 ? (
-              <div className="bg-white border border-[#DCE5ED] rounded-2xl p-8 text-center text-xs text-slate-500">
+              <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center text-xs text-slate-500">
                 <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
                 No job postings awaiting moderation review!
               </div>
@@ -200,11 +200,11 @@ export default function AdminDashboard() {
               pendingJobs.map((j) => (
                 <div
                   key={j.id}
-                  className="bg-white border border-[#DCE5ED] rounded-2xl p-5 shadow-2xs space-y-3"
+                  className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h4 className="text-base font-bold text-[#152B45]">{j.title}</h4>
+                      <h4 className="text-base font-bold text-[#102A43]">{j.title}</h4>
                       <p className="text-xs text-slate-500">
                         {j.categoryName} · {j.city} · {j.domain}
                       </p>
@@ -228,7 +228,7 @@ export default function AdminDashboard() {
                     </button>
                     <button
                       onClick={() => adminApproveJob(j.id)}
-                      className="px-4 py-1.5 bg-[#173B63] hover:bg-[#176FA8] text-white text-xs font-bold rounded-lg shadow-2xs"
+                      className="px-4 py-1.5 bg-[#102A43] hover:bg-[#176B87] text-white text-xs font-bold rounded-lg shadow-2xs"
                     >
                       Approve & Publish Live
                     </button>

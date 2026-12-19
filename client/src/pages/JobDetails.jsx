@@ -271,7 +271,7 @@ export default function JobDetails() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-10 h-10 border-4 border-[#173B63] border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="w-10 h-10 border-4 border-[#102A43] border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-sm font-semibold text-slate-600">Loading opportunity details...</p>
       </div>
     );
@@ -286,13 +286,13 @@ export default function JobDetails() {
           canonicalPath={`/jobs/${id}`}
           noindex={true}
         />
-        <h2 className="text-2xl font-bold text-[#173B63]">Opportunity Not Found</h2>
+        <h2 className="text-2xl font-bold text-[#102A43]">Opportunity Not Found</h2>
         <p className="text-sm text-slate-600">
           The requested job vacancy might have expired or been removed by the employer.
         </p>
         <Link
           to="/articleship"
-          className="inline-block px-5 py-2.5 bg-[#173B63] text-white text-sm font-semibold rounded-xl"
+          className="inline-block px-5 py-2.5 bg-[#102A43] text-white text-sm font-semibold rounded-xl"
         >
           Browse Active Openings
         </Link>
@@ -530,28 +530,28 @@ export default function JobDetails() {
 
       {/* Breadcrumb Navigation */}
       <nav className="flex items-center gap-1.5 text-xs text-slate-500 overflow-x-auto whitespace-nowrap">
-        <Link to="/" className="hover:text-[#176FA8]">Home</Link>
+        <Link to="/" className="hover:text-[#176B87]">Home</Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-        <Link to={getCategoryLink()} className="hover:text-[#176FA8]">
+        <Link to={getCategoryLink()} className="hover:text-[#176B87]">
           {categoryLabel}
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-        <span className="text-[#152B45] font-semibold truncate max-w-xs">{job.title}</span>
+        <span className="text-[#102A43] font-semibold truncate max-w-xs">{job.title}</span>
       </nav>
 
       {/* Copy link toast */}
       {copyAlert && (
-        <div className="fixed top-20 right-6 z-50 bg-[#173B63] text-white px-4 py-2 rounded-xl shadow-lg text-xs font-semibold animate-in fade-in">
+        <div className="fixed top-20 right-6 z-50 bg-[#102A43] text-white px-4 py-2 rounded-xl shadow-lg text-xs font-semibold animate-in fade-in">
           Link copied to clipboard!
         </div>
       )}
 
       {/* PART 2.A: Top Job Summary Section */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-8 shadow-xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-8 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex items-start gap-4 sm:gap-5">
             {/* Company Logo / Avatar Fallback */}
-            <div className="w-16 h-16 rounded-xl bg-[#F0F7FF] border border-[#DCE5ED] flex items-center justify-center font-black text-xl text-[#173B63] shrink-0 overflow-hidden shadow-2xs">
+            <div className="w-16 h-16 rounded-xl bg-[#F0F7FF] border border-[#D9E2EC] flex items-center justify-center font-black text-xl text-[#102A43] shrink-0 overflow-hidden shadow-2xs">
               {company.logo ? (
                 <img
                   src={company.logo}
@@ -572,7 +572,7 @@ export default function JobDetails() {
               <div className="flex items-center flex-wrap gap-2">
                 <Link
                   to={getCategoryLink()}
-                  className="text-[11px] font-bold uppercase tracking-wider text-[#173B63] bg-[#F0F7FF] px-2.5 py-0.5 rounded-full border border-[#DCE5ED] hover:bg-[#E2E8F0] transition-colors"
+                  className="text-[11px] font-bold uppercase tracking-wider text-[#102A43] bg-[#F0F7FF] px-2.5 py-0.5 rounded-full border border-[#D9E2EC] hover:bg-[#E2E8F0] transition-colors"
                 >
                   {categoryLabel}
                 </Link>
@@ -590,7 +590,7 @@ export default function JobDetails() {
                 )}
               </div>
 
-              <h1 className="text-xl sm:text-2xl font-black text-[#173B63] leading-snug">
+              <h1 className="text-xl sm:text-2xl font-black text-[#102A43] leading-snug">
                 {job.title}
               </h1>
 
@@ -602,7 +602,7 @@ export default function JobDetails() {
                   {job.city || 'India'} {job.workMode ? `(${job.workMode})` : ''}
                 </span>
                 <span>·</span>
-                <span className="font-bold text-[#173B63]">
+                <span className="font-bold text-[#102A43]">
                   {formatStipend(job)}
                 </span>
               </div>
@@ -614,16 +614,16 @@ export default function JobDetails() {
             <button
               onClick={handleShare}
               title="Share Opportunity"
-              className="p-3 rounded-xl border border-[#DCE5ED] text-slate-600 hover:bg-slate-50 transition-colors"
+              className="p-3 rounded-xl border border-[#D9E2EC] text-slate-600 hover:bg-slate-50 transition-colors"
             >
               <Share2 className="w-4 h-4" />
             </button>
             <button
               onClick={() => toggleSaveJob(job.id || job._id)}
               title={isSaved ? 'Saved' : 'Save'}
-              className="p-3 rounded-xl border border-[#DCE5ED] text-slate-600 hover:bg-slate-50 transition-colors"
+              className="p-3 rounded-xl border border-[#D9E2EC] text-slate-600 hover:bg-slate-50 transition-colors"
             >
-              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#173B63] text-[#173B63]' : ''}`} />
+              <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#102A43] text-[#102A43]' : ''}`} />
             </button>
 
             {/* Prominent Header Apply Button */}
@@ -641,7 +641,7 @@ export default function JobDetails() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={trackExternalApply}
-                  className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                  className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>{externalButtonLabel}</span>
@@ -658,7 +658,7 @@ export default function JobDetails() {
             ) : appMethod === 'email' ? (
               <button
                 onClick={handleEmailApply}
-                className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
               >
                 <Mail className="w-4 h-4" />
                 <span>Apply via Email</span>
@@ -671,7 +671,7 @@ export default function JobDetails() {
             ) : (
               <button
                 onClick={handleOpenInternalApply}
-                className="px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
               >
                 <Send className="w-4 h-4" />
                 <span>Apply on CA Dwar</span>
@@ -683,67 +683,67 @@ export default function JobDetails() {
         {/* PART 2.B: Individual Information Cards Grid (8 Key Attributes) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-100">
           {/* 1. Number of Vacancies */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <Users className="w-3.5 h-3.5 text-[#173B63]" />
+              <Users className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Vacancies</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63]">
+            <p className="font-bold text-xs sm:text-sm text-[#102A43]">
               {job.openVacancies ? `${job.openVacancies} Openings` : 'Not Specified'}
             </p>
           </div>
 
           {/* 2. Stipend or Salary (clearly distinguishing monthly vs annual) */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <Building2 className="w-3.5 h-3.5 text-[#173B63]" />
+              <Building2 className="w-3.5 h-3.5 text-[#102A43]" />
               <span>{job.stipendPeriod === 'Per Annum' ? 'Annual Compensation' : 'Monthly Stipend'}</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63]">
+            <p className="font-bold text-xs sm:text-sm text-[#102A43]">
               {formatStipend(job)}
             </p>
           </div>
 
           {/* 3. Job Role / Position */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <Briefcase className="w-3.5 h-3.5 text-[#173B63]" />
+              <Briefcase className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Role / Position</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63] truncate" title={job.title}>
+            <p className="font-bold text-xs sm:text-sm text-[#102A43] truncate" title={job.title}>
               {job.title}
             </p>
           </div>
 
           {/* 4. Location & Work Mode */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <MapPin className="w-3.5 h-3.5 text-[#173B63]" />
+              <MapPin className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Location & Mode</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63]">
+            <p className="font-bold text-xs sm:text-sm text-[#102A43]">
               {job.city || 'India'} {job.workMode ? `(${job.workMode})` : ''}
             </p>
           </div>
 
           {/* 5. Department / Domain */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <Layers className="w-3.5 h-3.5 text-[#173B63]" />
+              <Layers className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Domain / Function</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63] truncate" title={job.domain || 'Finance'}>
+            <p className="font-bold text-xs sm:text-sm text-[#102A43] truncate" title={job.domain || 'Finance'}>
               {job.domain || 'Finance & Accounting'}
             </p>
           </div>
 
           {/* 6. Eligibility Criteria */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <GraduationCap className="w-3.5 h-3.5 text-[#173B63]" />
+              <GraduationCap className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Eligibility</span>
             </div>
-            <p className="font-bold text-[11px] sm:text-xs text-[#173B63] leading-snug">
+            <p className="font-bold text-[11px] sm:text-xs text-[#102A43] leading-snug">
               {job.category === 'industrial-training'
                 ? 'CA Finalist with min 12m articleship'
                 : job.eligibility || (job.requiredGroups ? `${job.requiredGroups} Cleared` : 'CA Inter Cleared')}
@@ -751,18 +751,18 @@ export default function JobDetails() {
           </div>
 
           {/* 7. Joining Date (from field or extracted) */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
-              <Calendar className="w-3.5 h-3.5 text-[#173B63]" />
+              <Calendar className="w-3.5 h-3.5 text-[#102A43]" />
               <span>Expected Joining</span>
             </div>
-            <p className="font-bold text-xs sm:text-sm text-[#173B63]">
+            <p className="font-bold text-xs sm:text-sm text-[#102A43]">
               {extractedJoiningDate || 'Immediate / As per ICAI'}
             </p>
           </div>
 
           {/* 8. Application Deadline */}
-          <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
+          <div className="bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-3.5 space-y-1">
             <div className="flex items-center gap-1.5 text-slate-500 text-[11px] font-semibold uppercase tracking-wider">
               <Clock className="w-3.5 h-3.5 text-[#854D0E]" />
               <span>Application Deadline</span>
@@ -779,9 +779,9 @@ export default function JobDetails() {
         {/* Left Column: PART 2.C - Organized Job Description */}
         <div className="lg:col-span-2 space-y-6">
           {/* Section 1: About the Role */}
-          <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <Briefcase className="w-5 h-5 text-[#173B63]" />
+          <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <Briefcase className="w-5 h-5 text-[#102A43]" />
               <span>About the Role</span>
             </h2>
             <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line font-normal space-y-2">
@@ -791,9 +791,9 @@ export default function JobDetails() {
 
           {/* Section 2: Key Responsibilities (if available) */}
           {job.responsibilities && job.responsibilities.length > 0 && (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-              <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-[#173B63]" />
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+              <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-[#102A43]" />
                 <span>Key Responsibilities</span>
               </h2>
               <ul className="space-y-2.5">
@@ -809,31 +809,31 @@ export default function JobDetails() {
 
           {/* Section 3: Candidate Profile (if extracted or available) */}
           {candidateProfileText && (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-              <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#173B63]" />
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+              <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+                <Users className="w-5 h-5 text-[#102A43]" />
                 <span>Candidate Profile & Prerequisites</span>
               </h2>
-              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-4">
                 {candidateProfileText}
               </div>
             </div>
           )}
 
           {/* Section 4: Eligibility and Platform Screening Requirements */}
-          <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-            <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-[#173B63]" />
+          <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <GraduationCap className="w-5 h-5 text-[#102A43]" />
               <span>Eligibility & Screening Guidelines</span>
             </h2>
 
             <div className="space-y-3">
               {job.category === 'industrial-training' ? (
-                <div className="p-4 bg-[#F0F7FF] border border-[#DCE5ED] rounded-xl space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#173B63]">
+                <div className="p-4 bg-[#F0F7FF] border border-[#D9E2EC] rounded-xl space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#102A43]">
                     <span>CA Dwar Platform Screening Standard</span>
                   </div>
-                  <p className="text-sm font-bold text-[#173B63]">
+                  <p className="text-sm font-bold text-[#102A43]">
                     CA Finalist with min 12 months of completed articleship
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed">
@@ -841,11 +841,11 @@ export default function JobDetails() {
                   </p>
                 </div>
               ) : (
-                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-1">
+                <div className="p-4 bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl space-y-1">
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
                     <span>Standard Eligibility</span>
                   </div>
-                  <p className="text-sm font-bold text-[#173B63]">
+                  <p className="text-sm font-bold text-[#102A43]">
                     {job.eligibility || (job.category === 'ca-jobs' ? 'Qualified Chartered Accountant' : 'CA Intermediate cleared')}
                   </p>
                 </div>
@@ -858,7 +858,7 @@ export default function JobDetails() {
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                         Required Groups
                       </span>
-                      <span className="text-xs sm:text-sm font-bold text-[#173B63]">{job.requiredGroups}</span>
+                      <span className="text-xs sm:text-sm font-bold text-[#102A43]">{job.requiredGroups}</span>
                     </div>
                   )}
                   {job.attempts && job.attempts !== 'Any' && (
@@ -866,7 +866,7 @@ export default function JobDetails() {
                       <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                         Attempt Criteria
                       </span>
-                      <span className="text-xs sm:text-sm font-bold text-[#173B63]">{job.attempts}</span>
+                      <span className="text-xs sm:text-sm font-bold text-[#102A43]">{job.attempts}</span>
                     </div>
                   )}
                 </div>
@@ -876,12 +876,12 @@ export default function JobDetails() {
 
           {/* Section 5: Application Instructions (if extracted or available) */}
           {appInstructionsText && (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-              <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#173B63]" />
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+              <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+                <FileText className="w-5 h-5 text-[#102A43]" />
                 <span>Application Instructions</span>
               </h2>
-              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4">
+              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-4">
                 {appInstructionsText}
               </div>
             </div>
@@ -889,15 +889,15 @@ export default function JobDetails() {
 
           {/* Section 6: Required & Preferred Skills */}
           {job.requiredSkills && job.requiredSkills.length > 0 && (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
-              <h2 className="text-lg font-bold text-[#173B63]">
+            <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+              <h2 className="text-lg font-bold text-[#102A43]">
                 Required Skills & Functional Exposure
               </h2>
               <div className="flex flex-wrap gap-2">
                 {job.requiredSkills.map((skill, i) => (
                   <span
                     key={i}
-                    className="px-3 py-1 bg-[#F8FAFC] text-slate-800 text-xs font-semibold rounded-lg border border-[#E2E8F0]"
+                    className="px-3 py-1 bg-[#F7F8FA] text-slate-800 text-xs font-semibold rounded-lg border border-[#E2E8F0]"
                   >
                     {skill}
                   </span>
@@ -907,9 +907,9 @@ export default function JobDetails() {
           )}
 
           {/* Section 7: About the Hiring Entity */}
-          <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
+          <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#173B63]">
+              <h2 className="text-lg font-bold text-[#102A43]">
                 About {displayName}
               </h2>
               {company.isVerified && <VerifiedBadge size="sm" />}
@@ -929,7 +929,7 @@ export default function JobDetails() {
                   href={company.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#176FA8] hover:underline flex items-center gap-1 font-semibold"
+                  className="text-[#176B87] hover:underline flex items-center gap-1 font-semibold"
                 >
                   <span>Visit Official Site</span>
                   <ExternalLink className="w-3 h-3" />
@@ -939,9 +939,9 @@ export default function JobDetails() {
           </div>
 
           {/* PART 2.D: Secondary Apply Action Area (At bottom of description) */}
-          <div className="bg-[#F8FAFC] border-2 border-[#DCE5ED] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-[#F7F8FA] border-2 border-[#D9E2EC] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-[#173B63]">
+              <h3 className="text-base font-bold text-[#102A43]">
                 Ready to submit your application?
               </h3>
               <p className="text-xs text-slate-600">
@@ -964,7 +964,7 @@ export default function JobDetails() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={trackExternalApply}
-                    className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                    className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>{externalButtonLabel}</span>
@@ -981,7 +981,7 @@ export default function JobDetails() {
               ) : appMethod === 'email' ? (
                 <button
                   onClick={handleEmailApply}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
                   <span>Apply via Email</span>
@@ -994,7 +994,7 @@ export default function JobDetails() {
               ) : (
                 <button
                   onClick={handleOpenInternalApply}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Send className="w-4 h-4" />
                   <span>Apply on CA Dwar</span>
@@ -1006,10 +1006,10 @@ export default function JobDetails() {
 
         {/* Right Column: PART 2.D - Desktop Application Sticky Box */}
         <div className="hidden lg:block sticky top-24 space-y-4">
-          <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 shadow-xs space-y-6">
+          <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 shadow-xs space-y-6">
             <div className="space-y-1">
               <span className="text-xs text-slate-500 font-medium">Offered Stipend / CTC</span>
-              <div className="text-2xl font-black text-[#173B63]">
+              <div className="text-2xl font-black text-[#102A43]">
                 {formatStipend(job)}
               </div>
               <p className="text-xs text-slate-400">
@@ -1033,7 +1033,7 @@ export default function JobDetails() {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={trackExternalApply}
-                    className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>{externalButtonLabel}</span>
@@ -1054,7 +1054,7 @@ export default function JobDetails() {
                 <button
                   type="button"
                   onClick={handleEmailApply}
-                  className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                 >
                   <Mail className="w-4 h-4" />
                   <span>Apply via Email</span>
@@ -1062,9 +1062,9 @@ export default function JobDetails() {
 
                 {/* Feedback indicator when clicked */}
                 {emailInitiated && (
-                  <div className="p-3 bg-[#F0F7FF] border border-[#DCE5ED] rounded-xl text-xs text-[#173B63] space-y-1.5 animate-in fade-in">
+                  <div className="p-3 bg-[#F0F7FF] border border-[#D9E2EC] rounded-xl text-xs text-[#102A43] space-y-1.5 animate-in fade-in">
                     <p className="font-bold flex items-center gap-1.5">
-                      <Mail className="w-3.5 h-3.5 text-[#176FA8]" />
+                      <Mail className="w-3.5 h-3.5 text-[#176B87]" />
                       <span>Opening email draft in your default client...</span>
                     </p>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1085,26 +1085,26 @@ export default function JobDetails() {
                       destinationType: 'gmail_web',
                     })
                   }
-                  className="w-full py-2.5 bg-white border border-[#DCE5ED] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs"
+                  className="w-full py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs"
                 >
                   <Mail className="w-3.5 h-3.5 text-red-500" />
                   <span>Open in Gmail (Web) ↗</span>
                 </a>
 
                 {/* Application Email Panel with Copy Email Action */}
-                <div className="p-3.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl space-y-2 text-xs">
+                <div className="p-3.5 bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl space-y-2 text-xs">
                   <div className="flex items-center justify-between text-slate-500">
                     <span className="font-semibold text-slate-700">Application Email:</span>
                     <button
                       type="button"
                       onClick={handleCopyEmail}
-                      className="text-[#176FA8] hover:underline font-bold flex items-center gap-1"
+                      className="text-[#176B87] hover:underline font-bold flex items-center gap-1"
                     >
                       {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
                     </button>
                   </div>
-                  <div className="font-bold text-[#173B63] text-xs break-all select-all bg-white p-2 rounded-lg border border-[#E2E8F0]">
+                  <div className="font-bold text-[#102A43] text-xs break-all select-all bg-white p-2 rounded-lg border border-[#E2E8F0]">
                     {job.recruiterEmail}
                   </div>
                   <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900 leading-relaxed font-medium">
@@ -1127,7 +1127,7 @@ export default function JobDetails() {
                   <>
                     <button
                       onClick={handleOpenInternalApply}
-                      className="w-full py-3.5 bg-[#173B63] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
                     >
                       <Send className="w-4 h-4" />
                       <span>Apply on CA Dwar</span>
@@ -1142,9 +1142,9 @@ export default function JobDetails() {
 
             <button
               onClick={() => toggleSaveJob(job.id || job._id)}
-              className="w-full py-2.5 border border-[#DCE5ED] text-[#173B63] text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5"
+              className="w-full py-2.5 border border-[#D9E2EC] text-[#102A43] text-xs font-semibold rounded-xl hover:bg-slate-50 transition-colors flex items-center justify-center gap-1.5"
             >
-              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#173B63] text-[#173B63]' : ''}`} />
+              <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-[#102A43] text-[#102A43]' : ''}`} />
               <span>{isSaved ? 'Saved in Bookmarks' : 'Save for Later'}</span>
             </button>
 
@@ -1154,7 +1154,7 @@ export default function JobDetails() {
                 <span>Verified ICAI Firm & Company Listing</span>
               </div>
               <div className="flex items-center gap-2">
-                <GraduationCap className="w-4 h-4 text-[#173B63] shrink-0" />
+                <GraduationCap className="w-4 h-4 text-[#102A43] shrink-0" />
                 <span>Strict anti-duplicate application screening</span>
               </div>
             </div>
@@ -1163,18 +1163,18 @@ export default function JobDetails() {
       </div>
 
       {/* PART 2.D: Mobile Responsive Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#DCE5ED] p-3 px-4 flex items-center justify-between gap-3 lg:hidden shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#D9E2EC] p-3 px-4 flex items-center justify-between gap-3 lg:hidden shadow-lg">
         <div className="flex flex-col">
-          <span className="text-xs font-black text-[#173B63]">{formatStipend(job)}</span>
+          <span className="text-xs font-black text-[#102A43]">{formatStipend(job)}</span>
           <span className="text-[10px] text-slate-500 truncate max-w-[130px]">{displayName}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             onClick={() => toggleSaveJob(job.id || job._id)}
-            className="p-2.5 border border-[#DCE5ED] rounded-xl text-slate-600"
+            className="p-2.5 border border-[#D9E2EC] rounded-xl text-slate-600"
           >
-            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#173B63] text-[#173B63]' : ''}`} />
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-[#102A43] text-[#102A43]' : ''}`} />
           </button>
 
           {isExpired ? (
@@ -1188,7 +1188,7 @@ export default function JobDetails() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={trackExternalApply}
-                className="px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
+                className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{mobileExternalButtonLabel}</span>
@@ -1199,7 +1199,7 @@ export default function JobDetails() {
           ) : appMethod === 'email' ? (
             <button
               onClick={handleEmailApply}
-              className="px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
+              className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Apply via Email</span>
@@ -1211,7 +1211,7 @@ export default function JobDetails() {
           ) : (
             <button
               onClick={handleOpenInternalApply}
-              className="px-5 py-2.5 bg-[#173B63] text-white text-xs font-bold rounded-xl shadow-xs"
+              className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs"
             >
               Apply on CA Dwar
             </button>

@@ -123,7 +123,7 @@ export default function GoogleSignInButton({ isSignUp = false, redirect = '/' })
         <button
           type="button"
           onClick={handleFallbackClick}
-          className="w-full py-2.5 px-4 bg-white border border-[#DCE5ED] hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center justify-center gap-2.5"
+          className="w-full py-2.5 px-4 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition-colors flex items-center justify-center gap-2.5"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24">
             <path

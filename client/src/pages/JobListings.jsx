@@ -320,14 +320,14 @@ export default function JobListings() {
 
       {/* Page Header */}
       <div className="space-y-2">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176FA8]">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#176B87]">
           <Briefcase className="w-3.5 h-3.5" />
           <span>CA Opportunity Marketplace</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#173B63]">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#102A43]">
           {categoryTitle}
         </h1>
-        <p className="text-sm text-slate-600 max-w-3xl leading-relaxed">
+        <p className="text-sm text-[#52616B] max-w-3xl leading-relaxed">
           {categorySubtitle}
         </p>
       </div>
@@ -335,25 +335,25 @@ export default function JobListings() {
       {/* Search Bar & Controls Bar */}
       <div
         ref={resultsTopRef}
-        className="bg-white border border-[#DCE5ED] rounded-2xl p-4 shadow-2xs space-y-4 scroll-mt-20"
+        className="bg-white border border-[#D9E2EC] rounded-xl p-4 shadow-2xs space-y-4 scroll-mt-20"
       >
         <form onSubmit={handleSearchSubmit} className="flex gap-2">
           <div className="relative flex-1">
-            <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#52616B] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={handleSearchInputChange}
               placeholder="Search by role, company, city, or domain (e.g. Audit, Mumbai, EY)..."
               aria-label="Search vacancies"
-              className="w-full pl-11 pr-9 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8] bg-slate-50/50"
+              className="w-full pl-10 pr-9 py-2.5 text-sm text-[#102A43] rounded-lg border border-[#D9E2EC] focus:outline-hidden focus:border-[#176B87] bg-[#F7F8FA]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52616B] hover:text-[#102A43] p-0.5"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -361,26 +361,26 @@ export default function JobListings() {
           </div>
           <button
             type="submit"
-            className="px-5 py-2.5 bg-[#173B63] hover:bg-[#176FA8] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors shrink-0"
+            className="px-5 py-2.5 bg-[#102A43] hover:bg-[#176B87] text-white text-sm font-semibold rounded-lg transition-colors shrink-0 cursor-pointer"
           >
             Search
           </button>
         </form>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#E2E8F0] text-xs">
           {/* Result Count */}
-          <div className="text-slate-600 font-medium">
+          <div className="text-[#52616B] font-medium">
             {pagination.totalItems === 0 ? (
               <span>
-                Showing <strong className="text-[#173B63] font-bold">0</strong> matching vacancies
+                Showing <strong className="text-[#102A43] font-bold">0</strong> matching vacancies
               </span>
             ) : (
               <span>
                 Showing{' '}
-                <strong className="text-[#173B63] font-bold">
+                <strong className="text-[#102A43] font-bold">
                   {pagination.startIndex + 1}–{pagination.endIndex}
                 </strong>{' '}
-                of <strong className="text-[#173B63] font-bold">{pagination.totalItems}</strong> matching vacancies
+                of <strong className="text-[#102A43] font-bold">{pagination.totalItems}</strong> matching vacancies
               </span>
             )}
           </div>
@@ -391,9 +391,9 @@ export default function JobListings() {
             <button
               type="button"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden px-3 py-1.5 border border-[#DCE5ED] rounded-lg text-[#152B45] font-semibold flex items-center gap-1.5 hover:bg-slate-50"
+              className="lg:hidden px-3 py-1.5 border border-[#D9E2EC] rounded-lg text-[#102A43] font-semibold flex items-center gap-1.5 hover:bg-[#F7F8FA]"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#176FA8]" />
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#176B87]" />
               <span>Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}</span>
             </button>
 
@@ -401,7 +401,7 @@ export default function JobListings() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-3 py-1.5 text-[#176FA8] bg-[#EEF6FC] hover:bg-[#DCE5ED]/60 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+                className="px-3 py-1.5 text-[#176B87] bg-[#EEF4F8] hover:bg-[#D9E2EC]/60 rounded-lg font-semibold flex items-center gap-1 transition-colors"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset Filters</span>
@@ -410,11 +410,11 @@ export default function JobListings() {
 
             {/* Sort Selector */}
             <div className="flex items-center gap-2 ml-auto sm:ml-0">
-              <span className="text-slate-500">Sort by:</span>
+              <span className="text-[#52616B]">Sort by:</span>
               <select
                 value={sortBy}
                 onChange={handleSortChange}
-                className="font-semibold text-[#152B45] bg-transparent border border-slate-200 rounded-lg px-2.5 py-1 text-xs focus:outline-hidden cursor-pointer"
+                className="font-semibold text-[#102A43] bg-transparent border border-[#D9E2EC] rounded-lg px-2.5 py-1 text-xs focus:outline-hidden cursor-pointer"
               >
                 <option value="newest">Latest Posted</option>
                 <option value="stipend">Highest Stipend / CTC</option>
@@ -425,8 +425,8 @@ export default function JobListings() {
 
         {/* Active Filter Chips */}
         {hasAnyActiveCriteria && (
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
-            <span className="text-slate-400 font-semibold uppercase tracking-wider text-[10px]">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E2E8F0] text-xs">
+            <span className="text-[#52616B] font-semibold uppercase tracking-wider text-[10px]">
               Active:
             </span>
 
@@ -434,7 +434,7 @@ export default function JobListings() {
               <button
                 type="button"
                 onClick={() => handleCategoryChange('all')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EEF4F8] text-[#102A43] border border-[#D9E2EC] font-semibold hover:bg-[#D9E2EC]"
               >
                 <span>Category: {CATEGORY_OPTIONS.find((c) => c.value === category)?.label}</span>
                 <X className="w-3 h-3" />
@@ -445,7 +445,7 @@ export default function JobListings() {
               <button
                 type="button"
                 onClick={handleClearSearch}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-100 text-[#152B45] border border-slate-200 font-semibold hover:bg-slate-200"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#F7F8FA] text-[#102A43] border border-[#D9E2EC] font-semibold hover:bg-[#E2E8F0]"
               >
                 <span>Search: "{searchQuery.trim()}"</span>
                 <X className="w-3 h-3" />
@@ -457,7 +457,7 @@ export default function JobListings() {
                 key={`chip-city-${c}`}
                 type="button"
                 onClick={() => removeSingleCity(c)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EEF4F8] text-[#102A43] border border-[#D9E2EC] font-semibold hover:bg-[#D9E2EC]"
               >
                 <span>City: {normalizeCityName(c)}</span>
                 <X className="w-3 h-3" />
@@ -469,7 +469,7 @@ export default function JobListings() {
                 key={`chip-domain-${d}`}
                 type="button"
                 onClick={() => removeSingleDomain(d)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EEF4F8] text-[#102A43] border border-[#D9E2EC] font-semibold hover:bg-[#D9E2EC]"
               >
                 <span>Domain: {resolveCanonicalDomainLabel(d)}</span>
                 <X className="w-3 h-3" />
@@ -481,7 +481,7 @@ export default function JobListings() {
                 key={`chip-stipend-${s}`}
                 type="button"
                 onClick={() => removeSingleStipend(s)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#EEF6FC] text-[#173B63] border border-[#176FA8]/25 font-semibold hover:bg-[#DCE5ED]"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#EEF4F8] text-[#102A43] border border-[#D9E2EC] font-semibold hover:bg-[#D9E2EC]"
               >
                 <span>{getStipendLabel(s, category)}</span>
                 <X className="w-3 h-3" />
@@ -511,26 +511,26 @@ export default function JobListings() {
         {/* Job Results Grid + Pagination */}
         <div className="flex-1 min-w-0 space-y-6">
           {jobsLoading && jobs.length === 0 ? (
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-3">
-              <div className="w-9 h-9 border-4 border-[#173B63] border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-sm font-semibold text-slate-600">Loading vacancies...</p>
+            <div className="bg-white border border-[#D9E2EC] rounded-xl p-12 text-center space-y-3">
+              <div className="w-9 h-9 border-4 border-[#102A43] border-t-transparent rounded-full animate-spin mx-auto" />
+              <p className="text-sm font-semibold text-[#52616B]">Loading vacancies...</p>
             </div>
           ) : pagination.items.length === 0 ? (
             /* Empty State */
-            <div className="bg-white border border-[#DCE5ED] rounded-2xl p-12 text-center space-y-4">
-              <div className="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                <Inbox className="w-8 h-8" />
+            <div className="bg-white border border-[#D9E2EC] rounded-xl p-12 text-center space-y-4">
+              <div className="w-14 h-14 rounded-full bg-[#F7F8FA] text-[#52616B] flex items-center justify-center mx-auto border border-[#D9E2EC]">
+                <Inbox className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-bold text-[#173B63]">
+              <h3 className="text-lg font-bold text-[#102A43]">
                 No matching opportunities found
               </h3>
-              <p className="text-sm text-slate-500 max-w-md mx-auto">
-                We couldn't find any vacancies matching your active filter criteria. Try removing a filter or resetting to browse all opportunities.
+              <p className="text-sm text-[#52616B] max-w-md mx-auto">
+                We couldn&apos;t find any vacancies matching your active filter criteria. Try removing a filter or resetting to browse all opportunities.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-4 py-2 bg-[#176FA8] text-white text-xs font-semibold rounded-lg hover:bg-[#135d8d] transition-colors"
+                className="px-4 py-2 bg-[#102A43] text-white text-xs font-semibold rounded-lg hover:bg-[#176B87] transition-colors"
               >
                 Reset Filters
               </button>
@@ -547,11 +547,11 @@ export default function JobListings() {
               {pagination.totalPages > 1 && (
                 <nav
                   aria-label="Vacancy pagination"
-                  className="bg-white border border-[#DCE5ED] rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3"
+                  className="bg-white border border-[#D9E2EC] rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3"
                 >
-                  <span className="text-xs text-slate-500 font-medium">
-                    Page <strong className="text-[#173B63]">{pagination.currentPage}</strong> of{' '}
-                    <strong className="text-[#173B63]">{pagination.totalPages}</strong>
+                  <span className="text-xs text-[#52616B] font-medium">
+                    Page <strong className="text-[#102A43]">{pagination.currentPage}</strong> of{' '}
+                    <strong className="text-[#102A43]">{pagination.totalPages}</strong>
                   </span>
 
                   <div className="flex items-center gap-1.5 flex-wrap justify-center">
@@ -559,7 +559,7 @@ export default function JobListings() {
                       type="button"
                       onClick={() => handlePageChange(pagination.currentPage - 1)}
                       disabled={pagination.currentPage === 1}
-                      className="px-3 py-1.5 rounded-lg border border-[#DCE5ED] text-xs font-semibold text-[#173B63] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg border border-[#D9E2EC] text-xs font-semibold text-[#102A43] hover:bg-[#F7F8FA] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                       <span>Prev</span>
@@ -569,7 +569,7 @@ export default function JobListings() {
                       typeof pageItem === 'string' ? (
                         <span
                           key={pageItem}
-                          className="px-2 py-1 text-xs text-slate-400 select-none"
+                          className="px-2 py-1 text-xs text-[#52616B] select-none"
                         >
                           …
                         </span>
@@ -581,8 +581,8 @@ export default function JobListings() {
                           aria-current={pagination.currentPage === pageItem ? 'page' : undefined}
                           className={`min-w-[32px] px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                             pagination.currentPage === pageItem
-                              ? 'bg-[#173B63] text-white shadow-2xs'
-                              : 'border border-[#DCE5ED] text-[#152B45] hover:bg-slate-50'
+                              ? 'bg-[#102A43] text-white'
+                              : 'border border-[#D9E2EC] text-[#102A43] hover:bg-[#F7F8FA]'
                           }`}
                         >
                           {pageItem}
@@ -594,7 +594,7 @@ export default function JobListings() {
                       type="button"
                       onClick={() => handlePageChange(pagination.currentPage + 1)}
                       disabled={pagination.currentPage === pagination.totalPages}
-                      className="px-3 py-1.5 rounded-lg border border-[#DCE5ED] text-xs font-semibold text-[#173B63] hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg border border-[#D9E2EC] text-xs font-semibold text-[#102A43] hover:bg-[#F7F8FA] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
                     >
                       <span>Next</span>
                       <ChevronRight className="w-3.5 h-3.5" />

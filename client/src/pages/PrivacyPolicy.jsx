@@ -17,7 +17,7 @@ export default function PrivacyPolicy() {
   const version = '1.2';
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#152B45]">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8 text-[#102A43]">
       <SEO
         title="Privacy Policy | CA Dwar"
         description="Learn how CA Dwar collects, processes, protects, and stores user information, candidate profiles, and job application data in accordance with applicable Indian data protection frameworks."
@@ -28,7 +28,7 @@ export default function PrivacyPolicy() {
       <div>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#176FA8] hover:underline"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#176B87] hover:underline"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to Homepage</span>
@@ -36,12 +36,12 @@ export default function PrivacyPolicy() {
       </div>
 
       {/* Header */}
-      <div className="border-b border-[#DCE5ED] pb-6 space-y-2">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF6FC] border border-[#176FA8]/20 text-[#173B63] text-xs font-bold uppercase tracking-wider">
-          <Shield className="w-3.5 h-3.5 text-[#176FA8]" />
+      <div className="border-b border-[#D9E2EC] pb-6 space-y-2">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EEF4F8] border border-[#176B87]/20 text-[#102A43] text-xs font-bold uppercase tracking-wider">
+          <Shield className="w-3.5 h-3.5 text-[#176B87]" />
           <span>Legal &amp; Data Protection</span>
         </div>
-        <h1 className="text-3xl font-black text-[#173B63] tracking-tight">
+        <h1 className="text-3xl font-black text-[#102A43] tracking-tight">
           CA Dwar Privacy Policy
         </h1>
         <p className="text-xs text-slate-500">
@@ -61,10 +61,10 @@ export default function PrivacyPolicy() {
       </div>
 
       {/* Policy Content */}
-      <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-8 space-y-8 text-sm leading-relaxed text-slate-700 shadow-2xs">
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-8 space-y-8 text-sm leading-relaxed text-slate-700 shadow-2xs">
         {/* Section 1 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
             <span>1. Introduction and Scope</span>
           </h2>
           <p>
@@ -88,7 +88,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 2 */}
         <section className="space-y-4">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             2. Personal Information We Actually Collect and Process
           </h2>
           <p>
@@ -97,7 +97,7 @@ export default function PrivacyPolicy() {
 
           {/* Sub-block A */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <h3 className="font-bold text-[#173B63] text-xs uppercase tracking-wider">
+            <h3 className="font-bold text-[#102A43] text-xs uppercase tracking-wider">
               A. Candidate Account Registration &amp; Authentication
             </h3>
             <ul className="list-disc pl-5 space-y-1 text-xs">
@@ -115,7 +115,7 @@ export default function PrivacyPolicy() {
 
           {/* Sub-block B */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <h3 className="font-bold text-[#173B63] text-xs uppercase tracking-wider">
+            <h3 className="font-bold text-[#102A43] text-xs uppercase tracking-wider">
               B. Candidate Profile &amp; Career Record (Voluntary)
             </h3>
             <p className="text-xs text-slate-600">
@@ -134,7 +134,7 @@ export default function PrivacyPolicy() {
 
           {/* Sub-block C */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <h3 className="font-bold text-[#173B63] text-xs uppercase tracking-wider">
+            <h3 className="font-bold text-[#102A43] text-xs uppercase tracking-wider">
               C. Employer &amp; Recruiter Registration
             </h3>
             <ul className="list-disc pl-5 space-y-1 text-xs">
@@ -146,7 +146,7 @@ export default function PrivacyPolicy() {
 
           {/* Sub-block D */}
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-            <h3 className="font-bold text-[#173B63] text-xs uppercase tracking-wider">
+            <h3 className="font-bold text-[#102A43] text-xs uppercase tracking-wider">
               D. Vacancy Publishing &amp; Application Records
             </h3>
             <ul className="list-disc pl-5 space-y-1 text-xs">
@@ -166,7 +166,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 3 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             3. Purpose of Data Processing
           </h2>
           <p>We process personal data strictly for legitimate operational purposes:</p>
@@ -181,9 +181,9 @@ export default function PrivacyPolicy() {
         </section>
 
         {/* Section 4 */}
-        <section className="space-y-4 p-5 bg-[#F0F7FF] border border-[#DCE5ED] rounded-2xl">
-          <h2 className="text-base font-bold text-[#173B63] flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-[#176FA8]" />
+        <section className="space-y-4 p-5 bg-[#F0F7FF] border border-[#D9E2EC] rounded-2xl">
+          <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
+            <UserCheck className="w-5 h-5 text-[#176B87]" />
             <span>4. Application Information Sharing Workflows</span>
           </h2>
           <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
@@ -192,8 +192,8 @@ export default function PrivacyPolicy() {
 
           <div className="space-y-3 text-xs">
             {/* Workflow A */}
-            <div className="p-4 bg-white border border-[#DCE5ED] rounded-xl space-y-1.5">
-              <span className="font-bold text-[#173B63] block text-sm">
+            <div className="p-4 bg-white border border-[#D9E2EC] rounded-xl space-y-1.5">
+              <span className="font-bold text-[#102A43] block text-sm">
                 A. Employer-Posted Vacancies (Internal Platform Applications)
               </span>
               <p className="text-slate-600 leading-relaxed">
@@ -205,8 +205,8 @@ export default function PrivacyPolicy() {
             </div>
 
             {/* Workflow B */}
-            <div className="p-4 bg-white border border-[#DCE5ED] rounded-xl space-y-1.5">
-              <span className="font-bold text-[#173B63] block text-sm">
+            <div className="p-4 bg-white border border-[#D9E2EC] rounded-xl space-y-1.5">
+              <span className="font-bold text-[#102A43] block text-sm">
                 B. Admin-Published &amp; Curated External Vacancies
               </span>
               <p className="text-slate-600 leading-relaxed">
@@ -236,8 +236,8 @@ export default function PrivacyPolicy() {
 
         {/* Section 5 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-            <Server className="w-4 h-4 text-[#176FA8]" />
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+            <Server className="w-4 h-4 text-[#176B87]" />
             <span>5. Third-Party Service Providers</span>
           </h2>
           <p>
@@ -267,7 +267,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 6 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             6. Cookies, Local Storage &amp; Tracking Technologies
           </h2>
           <p>
@@ -291,19 +291,19 @@ export default function PrivacyPolicy() {
 
         {/* Section 7 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             7. Data Retention and Account Deletion Requests
           </h2>
           <p>
             We retain your account credentials, profile details, and vacancy records for as long as your account remains active on CA Dwar, or as needed to maintain your active recruitment cycle and application records.
           </p>
           <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
-            <h3 className="font-bold text-[#173B63] text-sm">How to Request Account &amp; Personal Data Deletion</h3>
+            <h3 className="font-bold text-[#102A43] text-sm">How to Request Account &amp; Personal Data Deletion</h3>
             <p className="text-slate-600 leading-relaxed">
               You have the right to request the permanent deletion of your CA Dwar account, profile record, and platform application history at any time. To submit a deletion request:
             </p>
             <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1 font-mono text-slate-800">
-              <div>To: <a href="mailto:hellocadwar@gmail.com" className="text-[#176FA8] underline font-bold">hellocadwar@gmail.com</a></div>
+              <div>To: <a href="mailto:hellocadwar@gmail.com" className="text-[#176B87] underline font-bold">hellocadwar@gmail.com</a></div>
               <div>Subject: Data Deletion Request - [Your Registered Email]</div>
             </div>
             <p className="text-slate-600 leading-relaxed pt-1">
@@ -318,7 +318,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 8 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             8. User Privacy Rights under Indian Law
           </h2>
           <p>
@@ -336,8 +336,8 @@ export default function PrivacyPolicy() {
 
         {/* Section 9 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63] flex items-center gap-2">
-            <Lock className="w-4 h-4 text-[#176FA8]" />
+          <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+            <Lock className="w-4 h-4 text-[#176B87]" />
             <span>9. Data Security Implementation</span>
           </h2>
           <p>
@@ -358,20 +358,20 @@ export default function PrivacyPolicy() {
 
         {/* Section 10 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             10. Children's Privacy
           </h2>
           <p>
             CA Dwar is an educational and career gateway designed for students and professionals pursuing the Chartered Accountancy course (CA Foundation, CA Intermediate, CA Final, or qualified CAs). Candidates pursuing practical training (Articleship or Industrial Training) are typically 18 years of age or older.
           </p>
           <p className="text-xs sm:text-sm">
-            The platform does not knowingly collect personal information from minors without parental or guardian guidance where required by applicable law. If a parent or legal guardian becomes aware that a minor has submitted personal information without required authorization, they may contact us at <a href="mailto:hellocadwar@gmail.com" className="text-[#176FA8] underline font-medium">hellocadwar@gmail.com</a> to request immediate review and deletion.
+            The platform does not knowingly collect personal information from minors without parental or guardian guidance where required by applicable law. If a parent or legal guardian becomes aware that a minor has submitted personal information without required authorization, they may contact us at <a href="mailto:hellocadwar@gmail.com" className="text-[#176B87] underline font-medium">hellocadwar@gmail.com</a> to request immediate review and deletion.
           </p>
         </section>
 
         {/* Section 11 */}
         <section className="space-y-3">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             11. Amendments to This Privacy Policy
           </h2>
           <p>
@@ -381,7 +381,7 @@ export default function PrivacyPolicy() {
 
         {/* Section 12 - Grievance Redressal and Contact Details */}
         <section className="space-y-3 pt-4 border-t border-slate-100">
-          <h2 className="text-lg font-bold text-[#173B63]">
+          <h2 className="text-lg font-bold text-[#102A43]">
             12. Grievance Redressal and Official Contact Details
           </h2>
           <p className="text-xs sm:text-sm">
@@ -395,18 +395,18 @@ export default function PrivacyPolicy() {
               </div>
               <div>
                 <strong className="block text-slate-900 font-bold mb-0.5">Founder / Designated Representative:</strong>
-                <span className="font-semibold text-[#173B63]">Mohit Pandey</span>
+                <span className="font-semibold text-[#102A43]">Mohit Pandey</span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-200">
               <div className="flex items-start gap-2">
-                <Mail className="w-4 h-4 text-[#176FA8] shrink-0 mt-0.5" />
+                <Mail className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" />
                 <div>
                   <strong className="block text-slate-900 font-bold mb-0.5">Official Privacy &amp; Support Email:</strong>
                   <a
                     href="mailto:hellocadwar@gmail.com"
-                    className="text-[#176FA8] hover:text-[#173B63] underline font-medium break-all"
+                    className="text-[#176B87] hover:text-[#102A43] underline font-medium break-all"
                   >
                     hellocadwar@gmail.com
                   </a>
@@ -414,12 +414,12 @@ export default function PrivacyPolicy() {
               </div>
 
               <div className="flex items-start gap-2">
-                <Phone className="w-4 h-4 text-[#176FA8] shrink-0 mt-0.5" />
+                <Phone className="w-4 h-4 text-[#176B87] shrink-0 mt-0.5" />
                 <div>
                   <strong className="block text-slate-900 font-bold mb-0.5">Official Company Contact Number:</strong>
                   <a
                     href="tel:+917263004376"
-                    className="text-slate-800 hover:text-[#176FA8] font-medium"
+                    className="text-slate-800 hover:text-[#176B87] font-medium"
                   >
                     +91 7263004376
                   </a>

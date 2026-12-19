@@ -67,7 +67,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <JobProvider>
-          <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#152B45]">
+          <div className="min-h-screen flex flex-col bg-[#F7F8FA] text-[#102A43]">
             <Header />
             <ConsentModal />
             <AnalyticsManager />

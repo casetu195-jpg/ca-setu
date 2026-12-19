@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, MapPin, Layers, ArrowRight } from 'lucide-react';
+import { Search, MapPin, Layers, ArrowRight, ChevronDown } from 'lucide-react';
 import { initialCities } from '../../services/mockData';
 
 export default function SearchBar({
@@ -23,7 +23,6 @@ export default function SearchBar({
       return;
     }
 
-    // Direct routing
     const targetPath =
       category === 'articleship'
         ? '/articleship'
@@ -43,30 +42,32 @@ export default function SearchBar({
   return (
     <form
       onSubmit={handleSubmit}
-      className={`bg-white rounded-2xl shadow-lg border border-[#DCE5ED] p-2 sm:p-2.5 transition-all ${
+      className={`bg-white rounded-xl border border-[#D9E2EC] shadow-sm focus-within:border-[#176B87] transition-colors p-2 ${
         compact ? 'max-w-4xl' : 'max-w-5xl'
       } mx-auto`}
     >
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center">
+      <div className="flex flex-col md:flex-row md:items-center gap-1 md:gap-0">
         {/* Role, Company, Domain Input */}
-        <div className="md:col-span-5 relative flex items-center px-3 py-2 border-b md:border-b-0 md:border-r border-slate-200">
-          <Search className="w-5 h-5 text-slate-400 mr-2.5 shrink-0" />
+        <div className="flex-1 min-w-0 flex items-center h-11 px-3.5 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
+          <Search className="w-4 h-4 text-[#52616B] mr-2.5 shrink-0" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search role, company or domain (e.g. Audit, PE, Valuation)"
-            className="w-full text-sm text-[#152B45] placeholder-slate-400 focus:outline-hidden bg-transparent"
+            placeholder="Role, company or domain (e.g. Audit, Tax)"
+            aria-label="Search role, company or domain"
+            className="w-full h-full min-w-0 text-sm text-[#102A43] placeholder-[#52616B]/70 focus:outline-none bg-transparent"
           />
         </div>
 
         {/* Location Dropdown */}
-        <div className="md:col-span-3 relative flex items-center px-3 py-2 border-b md:border-b-0 md:border-r border-slate-200">
-          <MapPin className="w-5 h-5 text-slate-400 mr-2 shrink-0" />
+        <div className="relative md:w-52 lg:w-56 shrink-0 flex items-center h-11 px-3.5 border-b md:border-b-0 md:border-r border-[#E2E8F0]">
+          <MapPin className="w-4 h-4 text-[#176B87] mr-2 shrink-0" />
           <select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="w-full text-sm text-[#152B45] focus:outline-hidden bg-transparent cursor-pointer"
+            aria-label="Filter by city"
+            className="w-full h-full appearance-none pr-6 text-sm text-[#102A43] font-medium focus:outline-none bg-transparent cursor-pointer truncate"
           >
             <option value="">Any City (Pan-India)</option>
             {initialCities.map((c) => (
@@ -75,31 +76,34 @@ export default function SearchBar({
               </option>
             ))}
           </select>
+          <ChevronDown className="w-4 h-4 text-[#52616B] pointer-events-none absolute right-3 shrink-0" />
         </div>
 
         {/* Category Selector */}
-        <div className="md:col-span-2.5 relative flex items-center px-3 py-2">
-          <Layers className="w-5 h-5 text-slate-400 mr-2 shrink-0" />
+        <div className="relative md:w-44 lg:w-48 shrink-0 flex items-center h-11 px-3.5">
+          <Layers className="w-4 h-4 text-[#176B87] mr-2 shrink-0" />
           <select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="w-full text-sm text-[#152B45] focus:outline-hidden bg-transparent cursor-pointer font-medium"
+            aria-label="Filter by category"
+            className="w-full h-full appearance-none pr-6 text-sm text-[#102A43] font-medium focus:outline-none bg-transparent cursor-pointer truncate"
           >
             <option value="all">All Categories</option>
             <option value="articleship">Articleship</option>
             <option value="industrial-training">Industrial Training</option>
             <option value="ca-jobs">CA Jobs</option>
           </select>
+          <ChevronDown className="w-4 h-4 text-[#52616B] pointer-events-none absolute right-3 shrink-0" />
         </div>
 
         {/* Submit Button */}
-        <div className="md:col-span-1.5 flex justify-end">
+        <div className="pt-1.5 md:pt-0 md:pl-2 shrink-0">
           <button
             type="submit"
-            className="w-full md:w-auto px-5 py-3 bg-[#173B63] hover:bg-[#176FA8] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
+            className="w-full md:w-auto h-11 px-6 bg-[#102A43] hover:bg-[#176B87] text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
           >
             <span>Search</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </div>

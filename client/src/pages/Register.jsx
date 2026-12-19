@@ -87,11 +87,11 @@ export default function Register() {
         {/* Top Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-[#173B63] flex items-center justify-center text-white font-bold text-xl">
+            <div className="w-10 h-10 rounded-xl bg-[#102A43] flex items-center justify-center text-white font-bold text-xl">
               CD
             </div>
           </Link>
-          <h1 className="text-2xl font-extrabold text-[#173B63]">
+          <h1 className="text-2xl font-extrabold text-[#102A43]">
             Create Your CA Dwar Account
           </h1>
           <p className="text-sm text-slate-600">
@@ -100,7 +100,7 @@ export default function Register() {
         </div>
 
         {/* Form Container */}
-        <div className="bg-white border border-[#DCE5ED] rounded-2xl p-6 sm:p-8 shadow-xs">
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-8 shadow-xs">
           {/* Role Switcher Tabs */}
           <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-6">
             <button
@@ -108,11 +108,11 @@ export default function Register() {
               onClick={() => setRole('student')}
               className={`py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 role === 'student'
-                  ? 'bg-white text-[#173B63] shadow-xs'
-                  : 'text-slate-600 hover:text-[#173B63]'
+                  ? 'bg-white text-[#102A43] shadow-xs'
+                  : 'text-slate-600 hover:text-[#102A43]'
               }`}
             >
-              <User className="w-4 h-4 text-[#176FA8]" />
+              <User className="w-4 h-4 text-[#176B87]" />
               <span>CA Student / Job Seeker</span>
             </button>
 
@@ -121,8 +121,8 @@ export default function Register() {
               onClick={() => setRole('employer')}
               className={`py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
                 role === 'employer'
-                  ? 'bg-white text-[#173B63] shadow-xs'
-                  : 'text-slate-600 hover:text-[#173B63]'
+                  ? 'bg-white text-[#102A43] shadow-xs'
+                  : 'text-slate-600 hover:text-[#102A43]'
               }`}
             >
               <Building2 className="w-4 h-4 text-purple-600" />
@@ -161,7 +161,7 @@ export default function Register() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={role === 'student' ? 'e.g. Aman Sharma' : 'e.g. CA Rajesh Mehta (Managing Partner)'}
-                className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
               />
             </div>
 
@@ -175,7 +175,7 @@ export default function Register() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={role === 'student' ? 'student@gmail.com' : 'partner@cafirm.com'}
-                className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
               />
             </div>
 
@@ -188,7 +188,7 @@ export default function Register() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
               />
             </div>
 
@@ -205,7 +205,7 @@ export default function Register() {
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
                     placeholder="e.g. M/s K.S. & Associates, Chartered Accountants"
-                    className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                   />
                 </div>
                 <div>
@@ -218,7 +218,7 @@ export default function Register() {
                     value={frn}
                     onChange={(e) => setFrn(e.target.value)}
                     placeholder="e.g. 104523W / U74140MH2010PTC..."
-                    className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                   />
                 </div>
               </div>
@@ -235,7 +235,7 @@ export default function Register() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 characters"
-                  className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                 />
               </div>
 
@@ -249,7 +249,7 @@ export default function Register() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-type password"
-                  className="w-full px-3.5 py-2.5 text-sm text-[#152B45] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176FA8]"
+                  className="w-full px-3.5 py-2.5 text-sm text-[#102A43] rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#176B87]"
                 />
               </div>
             </div>
@@ -262,7 +262,7 @@ export default function Register() {
                   required
                   checked={privacyAccepted}
                   onChange={(e) => setPrivacyAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#173B63] focus:ring-[#176FA8] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#102A43] focus:ring-[#176B87] cursor-pointer"
                 />
                 <span className="leading-snug">
                   I have read and agree to the{' '}
@@ -270,7 +270,7 @@ export default function Register() {
                     to="/privacy-policy"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#176FA8] underline inline-flex items-center gap-0.5"
+                    className="font-bold text-[#176B87] underline inline-flex items-center gap-0.5"
                   >
                     <span>CA Dwar Privacy Policy</span>
                     <ExternalLink className="w-3 h-3" />
@@ -285,7 +285,7 @@ export default function Register() {
                   required
                   checked={termsAccepted}
                   onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#173B63] focus:ring-[#176FA8] cursor-pointer"
+                  className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#102A43] focus:ring-[#176B87] cursor-pointer"
                 />
                 <span className="leading-snug">
                   I accept the{' '}
@@ -293,7 +293,7 @@ export default function Register() {
                     to="/terms-of-use"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-[#176FA8] underline inline-flex items-center gap-0.5"
+                    className="font-bold text-[#176B87] underline inline-flex items-center gap-0.5"
                   >
                     <span>CA Dwar Terms of Use</span>
                     <ExternalLink className="w-3 h-3" />
@@ -306,7 +306,7 @@ export default function Register() {
             <button
               type="submit"
               disabled={loading || !privacyAccepted || !termsAccepted}
-              className="w-full py-3 bg-[#173B63] hover:bg-[#176FA8] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 mt-4"
+              className="w-full py-3 bg-[#102A43] hover:bg-[#176B87] disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 mt-4"
             >
               <span>{loading ? 'Creating Account...' : 'Complete Registration'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -315,7 +315,7 @@ export default function Register() {
 
           <div className="pt-6 border-t border-slate-100 text-center text-xs text-slate-500 mt-6">
             Already have an account?{' '}
-            <Link to="/login" className="font-bold text-[#176FA8] hover:underline">
+            <Link to="/login" className="font-bold text-[#176B87] hover:underline">
               Sign In
             </Link>
           </div>

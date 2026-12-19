@@ -35,13 +35,13 @@ export default function ConsentModal() {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-xs animate-in fade-in">
-      <div className="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#DCE5ED] space-y-6">
+      <div className="relative bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#D9E2EC] space-y-6">
         {/* Header Icon & Title */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-[#F0F7FF] border border-[#DCE5ED] text-[#173B63] flex items-center justify-center mx-auto shadow-2xs">
-            <Shield className="w-6 h-6 text-[#173B63]" />
+          <div className="w-12 h-12 rounded-2xl bg-[#F0F7FF] border border-[#D9E2EC] text-[#102A43] flex items-center justify-center mx-auto shadow-2xs">
+            <Shield className="w-6 h-6 text-[#102A43]" />
           </div>
-          <h2 className="text-xl font-extrabold text-[#173B63]">
+          <h2 className="text-xl font-extrabold text-[#102A43]">
             Privacy Policy &amp; Terms Agreement
           </h2>
           <p className="text-xs text-slate-600 max-w-sm mx-auto leading-relaxed">
@@ -65,7 +65,7 @@ export default function ConsentModal() {
                 type="checkbox"
                 checked={privacyAgreed}
                 onChange={(e) => setPrivacyAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#173B63] focus:ring-[#176FA8] cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#102A43] focus:ring-[#176B87] cursor-pointer"
               />
               <span className="leading-snug">
                 I have read and agree to the{' '}
@@ -73,7 +73,7 @@ export default function ConsentModal() {
                   to="/privacy-policy"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#176FA8] underline inline-flex items-center gap-0.5"
+                  className="font-bold text-[#176B87] underline inline-flex items-center gap-0.5"
                 >
                   <span>CA Dwar Privacy Policy</span>
                   <ExternalLink className="w-3 h-3" />
@@ -88,7 +88,7 @@ export default function ConsentModal() {
                 type="checkbox"
                 checked={termsAgreed}
                 onChange={(e) => setTermsAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#173B63] focus:ring-[#176FA8] cursor-pointer"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#102A43] focus:ring-[#176B87] cursor-pointer"
               />
               <span className="leading-snug">
                 I accept the{' '}
@@ -96,7 +96,7 @@ export default function ConsentModal() {
                   to="/terms-of-use"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-bold text-[#176FA8] underline inline-flex items-center gap-0.5"
+                  className="font-bold text-[#176B87] underline inline-flex items-center gap-0.5"
                 >
                   <span>CA Dwar Terms of Use</span>
                   <ExternalLink className="w-3 h-3" />
@@ -117,7 +117,7 @@ export default function ConsentModal() {
             <button
               type="submit"
               disabled={submitting || !privacyAgreed || !termsAgreed}
-              className="w-full sm:w-auto px-6 py-2.5 bg-[#173B63] hover:bg-[#0F2642] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#102A43] hover:bg-[#0F2642] disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5"
             >
               <Check className="w-3.5 h-3.5" />
               <span>{submitting ? 'Recording Consent...' : 'Accept & Continue'}</span>
