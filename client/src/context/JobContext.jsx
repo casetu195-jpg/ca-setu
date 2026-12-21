@@ -55,6 +55,7 @@ export function JobProvider({ children }) {
 
   // Never initialize user applications from hardcoded Aman Sharma mock data
   const [applications, setApplications] = useState([]);
+  const [applyClicks, setApplyClicks] = useState([]);
 
   // Initialize strictly from authenticated user's persisted bookmarks (never pre-populate defaults)
   const [rawSavedJobIds, setRawSavedJobIds] = useState(() =>
@@ -198,19 +199,48 @@ export function JobProvider({ children }) {
     refreshCategoryStats();
   }, []);
 
+  const refreshApplyClicks = useCallback(async () => {
+    if (!currentUserId || user?.role !== 'student') {
+      setApplyClicks([]);
+      return;
+    }
+    try {
+      const token = localStorage.getItem('ca_setu_token');
+      if (!token) {
+        setApplyClicks([]);
+        return;
+      }
+      const res = await applicationsAPI.getMyApplyClicks();
+      if (res?.data?.success && Array.isArray(res.data.clicks)) {
+        const normalized = res.data.clicks.map((c) => ({
+          ...c,
+          id: c._id || c.id,
+          jobId: c.jobId?._id || c.jobId?.id || c.jobId,
+          job: c.jobId && typeof c.jobId === 'object' ? c.jobId : null,
+        }));
+        setApplyClicks(normalized);
+      }
+    } catch {
+      // Keep empty rather than leaking cached history from another account
+    }
+  }, [currentUserId, user?.role]);
+
   // Re-sync user-scoped bookmarks and applications whenever authenticated user changes or logs out
   useEffect(() => {
     if (!isAuthenticated || !currentUserId) {
       setRawSavedJobIds([]);
       setApplications([]);
+      setApplyClicks([]);
       return;
     }
 
     // Immediately switch to current user's known bookmarks & clear stale other-user apps
     setApplications([]);
+    setApplyClicks([]);
     setRawSavedJobIds(readUserScopedSavedJobs(user));
 
     refreshApplications();
+    refreshApplyClicks();
 
     authAPI
       .getSavedJobs()
@@ -227,7 +257,7 @@ export function JobProvider({ children }) {
         }
       })
       .catch(() => {});
-  }, [isAuthenticated, currentUserId, user?.savedJobs, refreshApplications]);
+  }, [isAuthenticated, currentUserId, user?.savedJobs, refreshApplications, refreshApplyClicks]);
 
   // Persist user-scoped bookmarks when authenticated
   useEffect(() => {
@@ -497,6 +527,56 @@ export function JobProvider({ children }) {
     );
   };
 
+  const trackApplyClick = async ({ jobId, actionChannel = 'external_link', idempotencyKey }) => {
+    try {
+      const res = await jobsAPI.trackApplyClick(jobId, { actionChannel, idempotencyKey });
+      if (res.data?.success) {
+        const nextCount = res.data.applicantCount;
+        if (typeof nextCount === 'number') {
+          setJobs((prev) =>
+            prev.map((j) =>
+              String(j.id || j._id) === String(jobId) ? { ...j, applicantCount: nextCount } : j
+            )
+          );
+        }
+        if (res.data.click && user?.role === 'student' && !res.data.idempotent) {
+          const c = res.data.click;
+          const normalizedClick = {
+            ...c,
+            id: c.id || c._id,
+            jobId: c.jobId?._id || c.jobId?.id || c.jobId,
+          };
+          setApplyClicks((prev) => {
+            if (prev.some((existing) => String(existing.id) === String(normalizedClick.id))) {
+              return prev;
+            }
+            return [normalizedClick, ...prev];
+          });
+        }
+        refreshCategoryStats();
+        return {
+          success: true,
+          redirectUrl: res.data.redirectUrl,
+          applicantCount: nextCount,
+          idempotent: Boolean(res.data.idempotent),
+          click: res.data.click,
+        };
+      }
+      return {
+        success: false,
+        message: res.data?.message || 'Unable to record Apply Now click. Please retry.',
+      };
+    } catch (apiErr) {
+      return {
+        success: false,
+        message:
+          apiErr.response?.data?.message ||
+          apiErr.message ||
+          'Unable to reach server to record Apply Now click. Please retry.',
+      };
+    }
+  };
+
   const getJobById = (id) => jobs.find((j) => String(j.id || j._id) === String(id));
   const getCompanyById = (id) => companies.find((c) => String(c.id || c._id) === String(id));
 
@@ -509,11 +589,13 @@ export function JobProvider({ children }) {
         cities: initialCities,
         domains: initialDomains,
         applications,
+        applyClicks,
         savedJobIds,
         savedJobs,
         toggleSaveJob,
         isJobSaved,
         applyToJob,
+        trackApplyClick,
         hasApplied,
         postNewJob,
         updateJobStatus,
@@ -531,6 +613,7 @@ export function JobProvider({ children }) {
         jobsLoading,
         refreshCategoryStats,
         refreshApplications,
+        refreshApplyClicks,
       }}
     >
       {children}

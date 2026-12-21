@@ -2,6 +2,7 @@ import { Company } from '../models/Company.js';
 import { Job } from '../models/Job.js';
 import { User } from '../models/User.js';
 import { Application } from '../models/Application.js';
+import { ApplyClick } from '../models/ApplyClick.js';
 
 // @desc    Admin Dashboard Statistics
 // @route   GET /api/admin/stats
@@ -16,6 +17,8 @@ export async function getAdminStats(req, res, next) {
     const publishedJobs = await Job.countDocuments({ status: 'Published' });
     const pendingJobs = await Job.countDocuments({ status: 'Pending Review' });
     const totalApplications = await Application.countDocuments();
+    const totalApplyClicks = await ApplyClick.countDocuments();
+    const authenticatedApplyClicks = await ApplyClick.countDocuments({ studentId: { $ne: null } });
 
     res.json({
       success: true,
@@ -28,6 +31,8 @@ export async function getAdminStats(req, res, next) {
         publishedJobs,
         pendingJobs,
         totalApplications,
+        totalApplyClicks,
+        authenticatedApplyClicks,
       },
     });
   } catch (error) {

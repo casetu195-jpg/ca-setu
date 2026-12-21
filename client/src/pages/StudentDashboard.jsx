@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useJobs } from '../context/JobContext';
 import JobCard from '../components/common/JobCard';
 import SEO from '../components/common/SEO';
-import { getStatusBadgeClass, formatDate } from '../utils/helpers';
+import { getStatusBadgeClass, formatDate, formatDestinationTypeLabel } from '../utils/helpers';
 import {
   FileText,
   Bookmark,
@@ -15,18 +15,35 @@ import {
   User,
   AlertCircle,
   Briefcase,
+  ExternalLink,
 } from 'lucide-react';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
-  const { applications, savedJobs, savedJobIds, jobs, getJobById, getCompanyById } = useJobs();
+  const { applications, applyClicks, savedJobs, savedJobIds, jobs, getJobById, getCompanyById } = useJobs();
 
-  // Filter student's applications
+  // Filter student's internal applications
   const studentApps = applications.filter(
     (a) =>
       String(a.studentId?._id || a.studentId) === String(user?.id) ||
       (user?.email && a.studentEmail === user.email)
   );
+
+  // Merge portal applications and external/email Apply Now clicks cleanly without conflating statuses
+  const combinedActivity = [
+    ...studentApps.map((app) => ({
+      kind: 'application',
+      id: `app-${app.id || app._id}`,
+      sortTime: new Date(app.appliedDate || app.createdAt || 0).getTime(),
+      data: app,
+    })),
+    ...(applyClicks || []).map((click) => ({
+      kind: 'click',
+      id: `click-${click.id || click._id}`,
+      sortTime: new Date(click.clickedAt || click.createdAt || 0).getTime(),
+      data: click,
+    })),
+  ].sort((a, b) => b.sortTime - a.sortTime);
 
   const shortlistedCount = studentApps.filter(
     (a) => a.status === 'Shortlisted' || a.status === 'Interview' || a.status === 'Selected'
@@ -75,14 +92,16 @@ export default function StudentDashboard() {
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Applications
+              Apply Activity
             </span>
             <FileText className="w-4 h-4 text-[#176B87]" />
           </div>
           <div className="text-2xl font-extrabold text-[#102A43]">
-            {studentApps.length}
+            {studentApps.length + (applyClicks?.length || 0)}
           </div>
-          <p className="text-[11px] text-slate-500">Submitted to verified firms</p>
+          <p className="text-[11px] text-slate-500">
+            {applyClicks?.length || 0} redirected · {studentApps.length} portal submitted
+          </p>
         </div>
 
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
@@ -127,27 +146,27 @@ export default function StudentDashboard() {
 
       {/* Main Grid: Recent Applications & Saved Jobs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Left Column: Recent Applications */}
+        {/* Left Column: Recent Applications & Redirected Apply Activity */}
         <div className="lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
               <Clock className="w-5 h-5 text-[#176B87]" />
-              My Active Applications
+              My Apply &amp; Application Activity
             </h2>
             <Link
               to="/student/applications"
               className="text-xs font-bold text-[#176B87] hover:underline"
             >
-              View All ({studentApps.length}) &rarr;
+              View All ({combinedActivity.length}) &rarr;
             </Link>
           </div>
 
-          {studentApps.length === 0 ? (
+          {combinedActivity.length === 0 ? (
             <div className="bg-white border border-[#D9E2EC] rounded-2xl p-8 text-center space-y-3">
               <FileText className="w-10 h-10 text-slate-300 mx-auto" />
-              <h4 className="text-sm font-bold text-[#102A43]">No applications submitted yet</h4>
+              <h4 className="text-sm font-bold text-[#102A43]">No applications or Apply Now clicks yet</h4>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                Explore articleship or industrial training openings and apply with one click.
+                Explore articleship, industrial training, or CA job openings and click Apply Now to start tracking your activity.
               </p>
               <Link
                 to="/articleship"
@@ -158,22 +177,70 @@ export default function StudentDashboard() {
             </div>
           ) : (
             <div className="bg-white border border-[#D9E2EC] rounded-2xl divide-y divide-slate-100 overflow-hidden shadow-2xs">
-              {studentApps.slice(0, 4).map((app) => {
-                const job = getJobById(app.jobId);
+              {combinedActivity.slice(0, 5).map((item) => {
+                if (item.kind === 'click') {
+                  const click = item.data;
+                  const job = click.job || getJobById(click.jobId);
+                  const jobIdStr = String(job?.id || job?._id || click.jobId || '');
+                  const compName =
+                    click.companyNameSnapshot || job?.companyName || 'Hiring Firm';
+                  return (
+                    <div
+                      key={item.id}
+                      className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center flex-wrap gap-2">
+                          <span className="text-xs font-bold text-slate-700">{compName}</span>
+                          <span className="text-xs text-slate-400">·</span>
+                          <span className="text-xs text-slate-500">
+                            Opened {formatDate(click.clickedAt)}
+                          </span>
+                        </div>
+                        <h4 className="text-sm font-bold text-[#102A43]">
+                          {click.jobTitleSnapshot || job?.title || 'CA Vacancy'}
+                        </h4>
+                        <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                          <ExternalLink className="w-3 h-3 text-[#176B87]" />
+                          <span>
+                            Destination: {formatDestinationTypeLabel(click.destinationType)} · External completion unconfirmed
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3 self-start sm:self-center">
+                        <span className="text-xs font-bold px-3 py-1 rounded-full border bg-[#EEF4F8] text-[#176B87] border-[#176B87]/25">
+                          Redirected via CA Dwar
+                        </span>
+                        {jobIdStr && (
+                          <Link
+                            to={`/jobs/${jobIdStr}`}
+                            className="text-xs font-semibold text-[#176B87] hover:underline"
+                          >
+                            View Job
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }
+
+                const app = item.data;
+                const job = app.job || getJobById(app.jobId);
                 const company = job ? getCompanyById(job.companyId) : null;
                 return (
                   <div
-                    key={app.id}
+                    key={item.id}
                     className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/60 transition-colors"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-slate-700">
-                          {company?.name || 'Verified CA Firm'}
+                          {company?.name || job?.companyName || 'Verified CA Firm'}
                         </span>
                         <span className="text-xs text-slate-400">·</span>
                         <span className="text-xs text-slate-500">
-                          Applied {formatDate(app.appliedDate)}
+                          Applied {formatDate(app.appliedDate || app.createdAt)}
                         </span>
                       </div>
                       <h4 className="text-sm font-bold text-[#102A43]">
@@ -194,7 +261,7 @@ export default function StudentDashboard() {
                       </span>
                       {job && (
                         <Link
-                          to={`/jobs/${job.id}`}
+                          to={`/jobs/${job.id || job._id}`}
                           className="text-xs font-semibold text-[#176B87] hover:underline"
                         >
                           View Job

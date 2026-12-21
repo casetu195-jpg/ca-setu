@@ -185,7 +185,7 @@ export default function EmployerDashboard() {
                   <div className="space-y-1">
                     <h4 className="text-sm font-bold text-[#102A43]">{j.title}</h4>
                     <p className="text-xs text-slate-500">
-                      {j.categoryName} · {j.city} · {j.applicantCount || 0} applicants
+                      {j.categoryName} · {j.city} · {j.applicantCount || 0} apply clicks / applicants
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

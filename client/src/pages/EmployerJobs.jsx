@@ -116,7 +116,7 @@ export default function EmployerJobs() {
                   className="px-3.5 py-2 bg-[#EEF4F8] text-[#176B87] hover:bg-[#176B87] hover:text-white font-bold text-xs rounded-xl transition-colors flex items-center gap-1.5"
                 >
                   <Users className="w-3.5 h-3.5" />
-                  <span>{job.applicantCount || 0} Candidates</span>
+                  <span>{job.applicantCount || 0} Apply Clicks / Applicants</span>
                 </Link>
 
                 {job.status === 'Published' && (

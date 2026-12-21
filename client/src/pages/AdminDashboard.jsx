@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useJobs } from '../context/JobContext';
+import { adminAPI } from '../services/api';
+import { formatDate, formatDestinationTypeLabel } from '../utils/helpers';
 import VerifiedBadge from '../components/common/VerifiedBadge';
 import SEO from '../components/common/SEO';
 import {
@@ -14,10 +16,43 @@ import {
   XCircle,
   ArrowRight,
   Sparkles,
+  ExternalLink,
+  Clock,
 } from 'lucide-react';
 
 export default function AdminDashboard() {
   const { jobs, companies, applications, adminVerifyCompany, adminApproveJob, adminRejectJob } = useJobs();
+  const [adminStats, setAdminStats] = useState(null);
+  const [applyClicksSummary, setApplyClicksSummary] = useState(null);
+  const [applyClicksList, setApplyClicksList] = useState([]);
+  const [clicksLoading, setClicksLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    adminAPI
+      .getStats()
+      .then((res) => {
+        if (active && res.data?.success) setAdminStats(res.data.stats);
+      })
+      .catch(() => {});
+
+    adminAPI
+      .getApplyClicks({ limit: 50 })
+      .then((res) => {
+        if (active && res.data?.success) {
+          setApplyClicksSummary(res.data.summary || null);
+          setApplyClicksList(Array.isArray(res.data.clicks) ? res.data.clicks : []);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setClicksLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const pendingCompanies = companies.filter((c) => !c.isVerified);
   const verifiedCompanies = companies.filter((c) => c.isVerified);
@@ -63,7 +98,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 sm:gap-5">
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
             Pending Firm Verifications
@@ -96,12 +131,24 @@ export default function AdminDashboard() {
 
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Total Applications
+            Portal Applications
+          </span>
+          <div className="text-2xl font-extrabold text-[#102A43]">
+            {adminStats?.totalApplications ?? applications.length}
+          </div>
+          <p className="text-[11px] text-slate-500">Internal submissions only</p>
+        </div>
+
+        <div className="bg-white border border-[#D9E2EC] rounded-2xl p-5 shadow-2xs space-y-1">
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Apply Now Clicks
           </span>
           <div className="text-2xl font-extrabold text-[#176B87]">
-            {applications.length}
+            {adminStats?.totalApplyClicks ?? applyClicksSummary?.totalClicks ?? 0}
           </div>
-          <p className="text-[11px] text-slate-500">Throughput submitted</p>
+          <p className="text-[11px] text-slate-500">
+            Destinations opened ({applyClicksSummary?.authenticatedClicks ?? adminStats?.authenticatedApplyClicks ?? 0} signed-in · {applyClicksSummary?.guestClicks ?? 0} guest)
+          </p>
         </div>
       </div>
 
@@ -238,6 +285,84 @@ export default function AdminDashboard() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Tracked Apply Now Clicks Audit Log */}
+      <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 shadow-2xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
+              <ExternalLink className="w-5 h-5 text-[#176B87]" />
+              <span>Tracked Apply Now Clicks — Destinations Opened ({applyClicksSummary?.totalClicks ?? applyClicksList.length})</span>
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Audit feed of external portals, Google Forms, LinkedIn links, and recruiter emails opened via Apply Now. Distinct from employer-confirmed portal applications ({adminStats?.totalApplications ?? applications.length}).
+            </p>
+          </div>
+        </div>
+
+        {clicksLoading ? (
+          <p className="text-xs text-slate-500 py-4">Loading tracked Apply Now events...</p>
+        ) : applyClicksList.length === 0 ? (
+          <p className="text-xs text-slate-500 py-4">No tracked external Apply Now clicks recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr className="border-b border-[#D9E2EC] text-slate-500 uppercase tracking-wider text-[11px]">
+                  <th className="py-2.5 pr-4 font-bold">Student / Visitor</th>
+                  <th className="py-2.5 pr-4 font-bold">Vacancy &amp; Company</th>
+                  <th className="py-2.5 pr-4 font-bold">Destination Type</th>
+                  <th className="py-2.5 pr-4 font-bold">Status Label</th>
+                  <th className="py-2.5 font-bold">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {applyClicksList.map((click) => {
+                  const jobTitle = click.jobId?.title || click.jobTitleSnapshot || 'CA Vacancy';
+                  const companyName = click.companyId?.name || click.companyNameSnapshot || click.jobId?.companyName || 'Hiring Firm';
+                  const studentInfo = click.studentId
+                    ? `${click.studentId.name || 'Student'} (${click.studentId.email || 'Authenticated'})`
+                    : 'Guest Visitor (Unauthenticated)';
+                  const jobIdStr = String(click.jobId?._id || click.jobId || '');
+                  return (
+                    <tr key={click._id || click.id} className="hover:bg-slate-50/70">
+                      <td className="py-3 pr-4 font-medium text-[#102A43]">{studentInfo}</td>
+                      <td className="py-3 pr-4">
+                        <div className="font-bold text-[#102A43]">
+                          {jobIdStr ? (
+                            <Link to={`/jobs/${jobIdStr}`} className="hover:text-[#176B87] hover:underline">
+                              {jobTitle}
+                            </Link>
+                          ) : (
+                            jobTitle
+                          )}
+                        </div>
+                        <div className="text-slate-500">{companyName}</div>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#F7F8FA] border border-[#D9E2EC] font-semibold text-[#102A43]">
+                          {formatDestinationTypeLabel(click.destinationType)}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EEF4F8] text-[#176B87] border border-[#176B87]/25 font-bold">
+                          Redirected via CA Dwar
+                        </span>
+                      </td>
+                      <td className="py-3 text-slate-500 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {formatDate(click.clickedAt || click.createdAt)}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

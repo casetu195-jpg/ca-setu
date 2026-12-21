@@ -85,3 +85,24 @@ export function getStatusBadgeClass(status) {
       return 'bg-slate-100 text-slate-700 border-slate-200';
   }
 }
+
+export function formatDestinationTypeLabel(destinationType) {
+  switch (destinationType) {
+    case 'google_form':
+      return 'Google Form';
+    case 'external_form':
+      return 'External Application Form';
+    case 'linkedin':
+      return 'LinkedIn';
+    case 'ats_portal':
+      return 'Employer ATS Portal';
+    case 'company_website':
+      return 'Company Career Website';
+    case 'recruiter_email':
+      return 'Recruiter Email';
+    case 'gmail_web':
+      return 'Gmail Web Compose';
+    default:
+      return 'External Destination';
+  }
+}

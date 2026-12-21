@@ -1,6 +1,7 @@
 import { Job } from '../models/Job.js';
 import { Company } from '../models/Company.js';
 import { Application } from '../models/Application.js';
+import { ApplyClick } from '../models/ApplyClick.js';
 
 // @desc    Get all published jobs with multi-facet filters
 // @route   GET /api/jobs
@@ -182,7 +183,7 @@ export async function getCategoryStats(req, res, next) {
       },
     ]);
 
-    // 2. Count actual application records submitted per category
+    // 2. Count internal portal application records per category
     const applicationCounts = await Application.aggregate([
       {
         $lookup: {
@@ -213,17 +214,48 @@ export async function getCategoryStats(req, res, next) {
       },
     ]);
 
+    // 3. Count tracked Apply Now destination clicks per category
+    const applyClickCounts = await ApplyClick.aggregate([
+      {
+        $lookup: {
+          from: 'jobs',
+          localField: 'jobId',
+          foreignField: '_id',
+          as: 'job',
+        },
+      },
+      {
+        $project: {
+          resolvedCategory: {
+            $ifNull: [{ $arrayElemAt: ['$job.category', 0] }, '$categorySnapshot'],
+          },
+        },
+      },
+      {
+        $group: {
+          _id: '$resolvedCategory',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
     const stats = {
       articleship: {
         activeOpenings: 0,
+        internalApplications: 0,
+        externalApplyClicks: 0,
         applicationsSubmitted: 0,
       },
       'industrial-training': {
         activeOpenings: 0,
+        internalApplications: 0,
+        externalApplyClicks: 0,
         applicationsSubmitted: 0,
       },
       'ca-jobs': {
         activeOpenings: 0,
+        internalApplications: 0,
+        externalApplyClicks: 0,
         applicationsSubmitted: 0,
       },
     };
@@ -236,7 +268,15 @@ export async function getCategoryStats(req, res, next) {
 
     applicationCounts.forEach((item) => {
       if (item._id && stats[item._id]) {
-        stats[item._id].applicationsSubmitted = item.count;
+        stats[item._id].internalApplications = item.count;
+        stats[item._id].applicationsSubmitted += item.count;
+      }
+    });
+
+    applyClickCounts.forEach((item) => {
+      if (item._id && stats[item._id]) {
+        stats[item._id].externalApplyClicks = item.count;
+        stats[item._id].applicationsSubmitted += item.count;
       }
     });
 

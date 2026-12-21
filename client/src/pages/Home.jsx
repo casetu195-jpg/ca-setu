@@ -203,7 +203,7 @@ export default function Home() {
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-semibold text-[#52616B]">
                       <Users className="w-3.5 h-3.5 text-[#52616B]" />
-                      <span>Applications Submitted:</span>
+                      <span>Apply Clicks &amp; Applications:</span>
                     </div>
                     <span className="font-extrabold text-base text-[#176B87]">
                       {categoryStatsLoading ? (
@@ -269,7 +269,7 @@ export default function Home() {
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-semibold text-[#52616B]">
                       <Users className="w-3.5 h-3.5 text-[#52616B]" />
-                      <span>Applications Submitted:</span>
+                      <span>Apply Clicks &amp; Applications:</span>
                     </div>
                     <span className="font-extrabold text-base text-[#176B87]">
                       {categoryStatsLoading ? (
@@ -335,7 +335,7 @@ export default function Home() {
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-semibold text-[#52616B]">
                       <Users className="w-3.5 h-3.5 text-[#52616B]" />
-                      <span>Applications Submitted:</span>
+                      <span>Apply Clicks &amp; Applications:</span>
                     </div>
                     <span className="font-extrabold text-base text-[#176B87]">
                       {categoryStatsLoading ? (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { useJobs } from '../context/JobContext';
 import { useAuth } from '../context/AuthContext';
 import { jobsAPI } from '../services/api';
@@ -223,11 +223,19 @@ function evaluateApplicationDestination(urlStr, companyName = '') {
   return { isAllowed: true, isSupported: true, hostname, reason: 'External application portal' };
 }
 
+function createClickIdempotencyKey() {
+  try {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+      return `clk_${crypto.randomUUID()}`;
+    }
+  } catch {}
+  return `clk_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
 export default function JobDetails() {
   const { id } = useParams();
-  const { getJobById, getCompanyById, isJobSaved, toggleSaveJob, hasApplied } = useJobs();
-  const { user, isAuthenticated } = useAuth();
-  const navigate = useNavigate();
+  const { getJobById, getCompanyById, isJobSaved, toggleSaveJob, hasApplied, trackApplyClick } = useJobs();
+  const { user } = useAuth();
 
   const [localJob, setLocalJob] = useState(() => getJobById(id));
   const [loading, setLoading] = useState(!localJob);
@@ -235,6 +243,10 @@ export default function JobDetails() {
   const [copyAlert, setCopyAlert] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [emailInitiated, setEmailInitiated] = useState(false);
+  const [isTrackingApply, setIsTrackingApply] = useState(false);
+  const [applyTrackError, setApplyTrackError] = useState('');
+  const [popupFallbackUrl, setPopupFallbackUrl] = useState('');
+  const pendingClickRef = useRef({ key: '', channel: '', jobId: '' });
   const trackedJobIdRef = useRef(null);
 
   // Fallback direct fetch if job not in memory/cached context
@@ -387,12 +399,92 @@ export default function JobDetails() {
     }
   };
 
-  const trackExternalApply = () => {
+  const handleTrackedApply = async (e, actionChannel = 'external_link') => {
+    e?.preventDefault();
+    if (isExpired || isTrackingApply) return;
+
+    const targetJobId = String(job.id || job._id || id || '').trim();
+    if (!targetJobId) return;
+
+    // Preserve the exact same idempotencyKey when retrying a failed attempt for this click action
+    let idempotencyKey = '';
+    if (
+      pendingClickRef.current.key &&
+      pendingClickRef.current.jobId === targetJobId &&
+      pendingClickRef.current.channel === actionChannel
+    ) {
+      idempotencyKey = pendingClickRef.current.key;
+    } else {
+      idempotencyKey = createClickIdempotencyKey();
+      pendingClickRef.current = {
+        key: idempotencyKey,
+        channel: actionChannel,
+        jobId: targetJobId,
+      };
+    }
+
+    setIsTrackingApply(true);
+    setApplyTrackError('');
+    setPopupFallbackUrl('');
+
+    const res = await trackApplyClick({
+      jobId: targetJobId,
+      actionChannel,
+      idempotencyKey,
+    });
+
+    setIsTrackingApply(false);
+
+    if (!res?.success) {
+      setApplyTrackError(
+        res?.message || 'Unable to record your Apply Now action. Please retry before continuing.'
+      );
+      return;
+    }
+
+    // Clear pending key after confirmed backend persistence
+    pendingClickRef.current = { key: '', channel: '', jobId: '' };
+
+    if (typeof res.applicantCount === 'number') {
+      setLocalJob((prev) =>
+        prev ? { ...prev, applicantCount: res.applicantCount } : prev
+      );
+    }
+
+    const gaMethod = actionChannel === 'external_link' ? 'external' : 'email';
+    const gaDestType =
+      actionChannel === 'email_gmail'
+        ? 'gmail_web'
+        : actionChannel === 'email_mailto'
+        ? 'mailto'
+        : destEval?.reason || 'external_url';
+
     trackApplyNowClick({
       job,
-      method: 'external',
-      destinationType: destEval?.reason || 'external_url',
+      method: gaMethod,
+      destinationType: gaDestType,
     });
+
+    if (actionChannel === 'email_mailto') {
+      setEmailInitiated(true);
+      window.location.href = res.redirectUrl || mailtoHref;
+      return;
+    }
+
+    const targetUrl =
+      actionChannel === 'email_gmail'
+        ? gmailWebHref || res.redirectUrl
+        : res.redirectUrl || safeExternalUrl;
+
+    if (!targetUrl) {
+      setApplyTrackError('Application destination link is unavailable.');
+      return;
+    }
+
+    const openedWindow = window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    if (!openedWindow || openedWindow.closed || typeof openedWindow.closed === 'undefined') {
+      setPopupFallbackUrl(targetUrl);
+    }
   };
 
   const handleOpenInternalApply = () => {
@@ -402,31 +494,6 @@ export default function JobDetails() {
       destinationType: 'platform_modal',
     });
     setIsApplyModalOpen(true);
-  };
-
-  const handleEmailApply = (e) => {
-    e?.preventDefault();
-    trackApplyNowClick({
-      job,
-      method: 'email',
-      destinationType: 'mailto',
-    });
-    setEmailInitiated(true);
-    window.location.href = mailtoHref;
-  };
-
-  const handleApplyClick = () => {
-    if (isExpired) return;
-    if (appMethod === 'external') {
-      if (safeExternalUrl) {
-        trackExternalApply();
-        window.open(safeExternalUrl, '_blank', 'noopener,noreferrer');
-      }
-    } else if (appMethod === 'email') {
-      handleEmailApply();
-    } else {
-      handleOpenInternalApply();
-    }
   };
 
   const isSaved = isJobSaved(job.id || job._id);
@@ -640,11 +707,14 @@ export default function JobDetails() {
                   href={safeExternalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={trackExternalApply}
-                  className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                  onClick={(e) => handleTrackedApply(e, 'external_link')}
+                  aria-disabled={isTrackingApply}
+                  className={`px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 ${
+                    isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                  }`}
                 >
                   <ExternalLink className="w-4 h-4" />
-                  <span>{externalButtonLabel}</span>
+                  <span>{isTrackingApply ? 'Recording...' : externalButtonLabel}</span>
                 </a>
               ) : (
                 <button
@@ -657,11 +727,13 @@ export default function JobDetails() {
               )
             ) : appMethod === 'email' ? (
               <button
-                onClick={handleEmailApply}
-                className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+                type="button"
+                disabled={isTrackingApply}
+                onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+                className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-70 cursor-pointer"
               >
                 <Mail className="w-4 h-4" />
-                <span>Apply via Email</span>
+                <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
               </button>
             ) : alreadyApplied ? (
               <span className="px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center gap-1.5">
@@ -773,6 +845,48 @@ export default function JobDetails() {
           </div>
         </div>
       </div>
+
+      {(applyTrackError || popupFallbackUrl) && (
+        <div className="space-y-2">
+          {applyTrackError && (
+            <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 font-semibold">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{applyTrackError}</span>
+              </div>
+              <button
+                type="button"
+                disabled={isTrackingApply}
+                onClick={(e) =>
+                  handleTrackedApply(
+                    e,
+                    pendingClickRef.current.channel ||
+                      (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                  )
+                }
+                className="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-xl shrink-0 cursor-pointer disabled:opacity-60"
+              >
+                {isTrackingApply ? 'Retrying...' : 'Retry & Open Application'}
+              </button>
+            </div>
+          )}
+          {popupFallbackUrl && (
+            <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs text-emerald-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <span className="font-semibold">
+                Your Apply Now click is recorded! If your browser blocked the new tab, click here to continue:
+              </span>
+              <a
+                href={popupFallbackUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 bg-[#102A43] text-white font-bold rounded-xl shrink-0 text-center"
+              >
+                Open Employer Application Portal ↗
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Main Grid: Description & Structured Content (Left) + Sticky Application Panel (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -963,11 +1077,14 @@ export default function JobDetails() {
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={trackExternalApply}
-                    className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                    onClick={(e) => handleTrackedApply(e, 'external_link')}
+                    aria-disabled={isTrackingApply}
+                    className={`w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 ${
+                      isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                    }`}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    <span>{externalButtonLabel}</span>
+                    <span>{isTrackingApply ? 'Recording...' : externalButtonLabel}</span>
                   </a>
                 ) : (
                   <button
@@ -980,11 +1097,13 @@ export default function JobDetails() {
                 )
               ) : appMethod === 'email' ? (
                 <button
-                  onClick={handleEmailApply}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  type="button"
+                  disabled={isTrackingApply}
+                  onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Apply via Email</span>
+                  <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
                 </button>
               ) : alreadyApplied ? (
                 <span className="w-full sm:w-auto px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
@@ -1013,9 +1132,48 @@ export default function JobDetails() {
                 {formatStipend(job)}
               </div>
               <p className="text-xs text-slate-400">
-                Posted {job.postedTime || 'recently'} · {job.applicantCount || 0} applicants so far
+                Posted {job.postedTime || 'recently'} · {job.applicantCount || 0} apply clicks / applicants so far
               </p>
             </div>
+
+            {applyTrackError && (
+              <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 space-y-2">
+                <p className="font-semibold flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{applyTrackError}</span>
+                </p>
+                <button
+                  type="button"
+                  disabled={isTrackingApply}
+                  onClick={(e) =>
+                    handleTrackedApply(
+                      e,
+                      pendingClickRef.current.channel ||
+                        (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                    )
+                  }
+                  className="w-full py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  {isTrackingApply ? 'Retrying...' : 'Retry & Open Application'}
+                </button>
+              </div>
+            )}
+
+            {popupFallbackUrl && (
+              <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900 space-y-2">
+                <p className="font-semibold">
+                  Apply action recorded! If the new tab was blocked by your browser, continue below:
+                </p>
+                <a
+                  href={popupFallbackUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-bold text-[#102A43] underline"
+                >
+                  <span>Open Employer Application Portal ↗</span>
+                </a>
+              </div>
+            )}
 
             {/* Expired State */}
             {isExpired ? (
@@ -1032,11 +1190,14 @@ export default function JobDetails() {
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={trackExternalApply}
-                    className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                    onClick={(e) => handleTrackedApply(e, 'external_link')}
+                    aria-disabled={isTrackingApply}
+                    className={`w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 ${
+                      isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                    }`}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    <span>{externalButtonLabel}</span>
+                    <span>{isTrackingApply ? 'Recording & Redirecting...' : externalButtonLabel}</span>
                   </a>
                 ) : (
                   <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center gap-2">
@@ -1045,7 +1206,7 @@ export default function JobDetails() {
                   </div>
                 )}
                 <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-                  You will continue to the employer's official careers portal.
+                  Your Apply Now click is recorded on CA Dwar before continuing to the employer's destination.
                 </p>
               </div>
             ) : appMethod === 'email' ? (
@@ -1053,11 +1214,12 @@ export default function JobDetails() {
               <div className="space-y-3">
                 <button
                   type="button"
-                  onClick={handleEmailApply}
-                  className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  disabled={isTrackingApply}
+                  onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+                  className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
-                  <span>Apply via Email</span>
+                  <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
                 </button>
 
                 {/* Feedback indicator when clicked */}
@@ -1078,14 +1240,11 @@ export default function JobDetails() {
                   href={gmailWebHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() =>
-                    trackApplyNowClick({
-                      job,
-                      method: 'email',
-                      destinationType: 'gmail_web',
-                    })
-                  }
-                  className="w-full py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs"
+                  onClick={(e) => handleTrackedApply(e, 'email_gmail')}
+                  aria-disabled={isTrackingApply}
+                  className={`w-full py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs ${
+                    isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                  }`}
                 >
                   <Mail className="w-3.5 h-3.5 text-red-500" />
                   <span>Open in Gmail (Web) ↗</span>
@@ -1163,6 +1322,42 @@ export default function JobDetails() {
       </div>
 
       {/* PART 2.D: Mobile Responsive Bottom Action Bar */}
+      {(applyTrackError || popupFallbackUrl) && (
+        <div className="fixed bottom-16 left-3 right-3 z-40 lg:hidden">
+          {applyTrackError && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl shadow-lg text-xs text-rose-800 flex items-center justify-between gap-2">
+              <span className="font-semibold line-clamp-2">{applyTrackError}</span>
+              <button
+                type="button"
+                disabled={isTrackingApply}
+                onClick={(e) =>
+                  handleTrackedApply(
+                    e,
+                    pendingClickRef.current.channel ||
+                      (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                  )
+                }
+                className="px-3 py-1.5 bg-rose-700 text-white font-bold rounded-lg shrink-0"
+              >
+                {isTrackingApply ? '...' : 'Retry'}
+              </button>
+            </div>
+          )}
+          {popupFallbackUrl && (
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl shadow-lg text-xs text-emerald-900 flex items-center justify-between gap-2">
+              <span className="font-semibold">Recorded! Open portal:</span>
+              <a
+                href={popupFallbackUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 bg-[#102A43] text-white font-bold rounded-lg shrink-0"
+              >
+                Continue ↗
+              </a>
+            </div>
+          )}
+        </div>
+      )}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#D9E2EC] p-3 px-4 flex items-center justify-between gap-3 lg:hidden shadow-lg">
         <div className="flex flex-col">
           <span className="text-xs font-black text-[#102A43]">{formatStipend(job)}</span>
@@ -1187,22 +1382,27 @@ export default function JobDetails() {
                 href={safeExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={trackExternalApply}
-                className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
+                onClick={(e) => handleTrackedApply(e, 'external_link')}
+                aria-disabled={isTrackingApply}
+                className={`px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 ${
+                  isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                }`}
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>{mobileExternalButtonLabel}</span>
+                <span>{isTrackingApply ? 'Recording...' : mobileExternalButtonLabel}</span>
               </a>
             ) : (
               <span className="text-xs text-slate-500 font-medium">Link Unavailable</span>
             )
           ) : appMethod === 'email' ? (
             <button
-              onClick={handleEmailApply}
-              className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
+              type="button"
+              disabled={isTrackingApply}
+              onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+              className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 disabled:opacity-70"
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>Apply via Email</span>
+              <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
             </button>
           ) : alreadyApplied ? (
             <span className="px-4 py-2.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-xl border border-emerald-200">

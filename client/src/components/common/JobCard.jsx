@@ -148,7 +148,7 @@ export default function JobCard({ job }) {
             {formatStipend(job)}
           </span>
           <span className="text-[11px] text-[#52616B] flex items-center gap-1">
-            <Clock className="w-3 h-3" /> {job.postedTime || 'Recently'} · {job.deadline || '15 days left'}
+            <Clock className="w-3 h-3" /> {job.postedTime || 'Recently'} · {job.applicantCount || 0} apply clicks
           </span>
         </div>
 

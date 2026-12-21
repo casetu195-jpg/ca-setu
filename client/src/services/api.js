@@ -56,6 +56,7 @@ export const jobsAPI = {
   getJobs: (params) => api.get('/jobs', { params }),
   getCategoryStats: () => api.get('/jobs/category-stats'),
   getJobById: (id) => api.get(`/jobs/${id}`),
+  trackApplyClick: (id, payload) => api.post(`/jobs/${encodeURIComponent(id)}/apply-click`, payload),
   createJob: (jobData) => api.post('/jobs', jobData),
   updateJob: (id, jobData) => api.put(`/jobs/${id}`, jobData),
   deleteJob: (id) => api.delete(`/jobs/${id}`),
@@ -65,6 +66,7 @@ export const jobsAPI = {
 export const applicationsAPI = {
   apply: (jobId, coverNote) => api.post('/applications', { jobId, coverNote }),
   getMyApplications: () => api.get('/applications/my'),
+  getMyApplyClicks: () => api.get('/applications/my-clicks'),
   getEmployerApplications: () => api.get('/applications/employer'),
   getAllApplications: () => api.get('/applications'),
   updateStatus: (id, status, note) => api.put(`/applications/${id}/status`, { status, note }),
@@ -73,6 +75,7 @@ export const applicationsAPI = {
 // Admin endpoints
 export const adminAPI = {
   getStats: () => api.get('/admin/stats'),
+  getApplyClicks: (params) => api.get('/admin/apply-clicks', { params }),
   verifyCompany: (id, isVerified) => api.put(`/admin/companies/${id}/verify`, { isVerified }),
   moderateJob: (id, status) => api.put(`/admin/jobs/${id}/moderation`, { status }),
 };
