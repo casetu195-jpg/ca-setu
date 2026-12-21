@@ -42,7 +42,7 @@ const applyClickSchema = new mongoose.Schema(
       enum: [
         'google_form',
         'external_form',
-        'linkedin',
+        'official_website',
         'ats_portal',
         'company_website',
         'recruiter_email',

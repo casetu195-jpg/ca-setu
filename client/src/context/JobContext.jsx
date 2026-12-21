@@ -527,9 +527,16 @@ export function JobProvider({ children }) {
     );
   };
 
-  const trackApplyClick = async ({ jobId, actionChannel = 'external_link', idempotencyKey }) => {
+  const trackApplyClick = async ({
+    jobId,
+    actionChannel = 'external_link',
+    idempotencyKey,
+    destinationUrl = '',
+  }) => {
     try {
-      const res = await jobsAPI.trackApplyClick(jobId, { actionChannel, idempotencyKey });
+      const payload = { actionChannel, idempotencyKey };
+      if (destinationUrl) payload.destinationUrl = destinationUrl;
+      const res = await jobsAPI.trackApplyClick(jobId, payload);
       if (res.data?.success) {
         const nextCount = res.data.applicantCount;
         if (typeof nextCount === 'number') {

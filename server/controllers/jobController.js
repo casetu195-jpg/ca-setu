@@ -2,6 +2,10 @@ import { Job } from '../models/Job.js';
 import { Company } from '../models/Company.js';
 import { Application } from '../models/Application.js';
 import { ApplyClick } from '../models/ApplyClick.js';
+import {
+  evaluateApplicationDestination,
+  resolveJobApplicationState,
+} from '../utils/applicationDestination.js';
 
 // @desc    Get all published jobs with multi-facet filters
 // @route   GET /api/jobs
@@ -98,15 +102,11 @@ export async function getJobs(req, res, next) {
         }
       }
 
-      // Backward-compatible application method deduction
+      // Backward-compatible & Cases A-E resolved application channels
+      const resolvedApp = resolveJobApplicationState(j);
+      j.resolvedApplication = resolvedApp;
       if (!j.applicationMethod) {
-        if (j.applicationLink && j.applicationLink.trim()) {
-          j.applicationMethod = 'external';
-        } else if (j.recruiterEmail && j.recruiterEmail.trim()) {
-          j.applicationMethod = 'email';
-        } else {
-          j.applicationMethod = 'internal';
-        }
+        j.applicationMethod = resolvedApp.effectiveMethod;
       }
 
       // Reliable identification for Admin verification badge
@@ -312,14 +312,10 @@ export async function getJobById(req, res, next) {
       }
     }
 
+    const resolvedApp = resolveJobApplicationState(jobObj);
+    jobObj.resolvedApplication = resolvedApp;
     if (!jobObj.applicationMethod) {
-      if (jobObj.applicationLink && jobObj.applicationLink.trim()) {
-        jobObj.applicationMethod = 'external';
-      } else if (jobObj.recruiterEmail && jobObj.recruiterEmail.trim()) {
-        jobObj.applicationMethod = 'email';
-      } else {
-        jobObj.applicationMethod = 'internal';
-      }
+      jobObj.applicationMethod = resolvedApp.effectiveMethod;
     }
 
     // Reliable identification for Admin verification badge
@@ -411,14 +407,11 @@ export async function createJob(req, res, next) {
       if (!applicationLink) {
         return res.status(400).json({ success: false, message: 'Application URL is required for External Link method.' });
       }
-      if (!applicationLink.startsWith('http://') && !applicationLink.startsWith('https://')) {
-        applicationLink = 'https://' + applicationLink;
+      const destCheck = evaluateApplicationDestination(applicationLink, rawCompanyName || company.name);
+      if (!destCheck.isAllowed || !destCheck.isSupported) {
+        return res.status(400).json({ success: false, message: destCheck.reason });
       }
-      try {
-        new URL(applicationLink);
-      } catch {
-        return res.status(400).json({ success: false, message: 'Please provide a valid application URL.' });
-      }
+      applicationLink = destCheck.fullUrl;
     } else if (applicationMethod === 'email') {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!recruiterEmail || !emailRegex.test(recruiterEmail)) {

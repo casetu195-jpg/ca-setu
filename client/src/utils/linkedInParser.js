@@ -2,7 +2,7 @@
  * Lightweight client-side LinkedIn Job Post parser for CA Dwar
  * Extracts structured fields from raw text without external APIs or dependencies.
  */
-import { initialCities, initialDomains } from '../services/mockData';
+import { initialCities, initialDomains } from '../services/mockData.js';
 
 export function parseLinkedInPost(rawText, sourceUrl = '') {
   if (!rawText || !rawText.trim()) {
@@ -247,14 +247,19 @@ export function parseLinkedInPost(rawText, sourceUrl = '') {
     recruiterEmail = emailMatch[0];
   }
 
-  let applicationLink = sourceUrl || '';
+  let applicationLink = '';
   const urlMatches = text.match(/https?:\/\/[^\s)]+/g);
   if (urlMatches) {
-    const nonLinkedIn = urlMatches.find((u) => !u.includes('linkedin.com/feed') && !u.includes('lnkd.in'));
-    if (nonLinkedIn) {
-      applicationLink = nonLinkedIn;
-    } else if (!applicationLink && urlMatches[0]) {
-      applicationLink = urlMatches[0];
+    const directEmployerUrl = urlMatches.find(
+      (u) =>
+        !u.includes('linkedin.com') &&
+        !u.includes('lnkd.in') &&
+        !u.includes('cabuddy') &&
+        !u.includes('ca-buddy') &&
+        !u.includes('news.google.com')
+    );
+    if (directEmployerUrl) {
+      applicationLink = directEmployerUrl;
     }
   }
 

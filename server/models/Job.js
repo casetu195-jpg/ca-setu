@@ -104,12 +104,56 @@ const jobSchema = new mongoose.Schema(
     },
     applicationMethod: {
       type: String,
-      enum: ['external', 'email', 'internal'],
+      enum: ['external', 'email', 'internal', 'multiple', 'unavailable'],
       index: true,
     },
     applicationLink: {
       type: String,
       trim: true,
+    },
+    applicationFormUrl: {
+      type: String,
+      trim: true,
+    },
+    officialApplicationUrl: {
+      type: String,
+      trim: true,
+    },
+    applicationPortalUrl: {
+      type: String,
+      trim: true,
+    },
+    applicationOptions: {
+      type: [
+        {
+          type: {
+            type: String,
+            enum: ['email', 'google_form', 'official_website', 'ats_portal'],
+            required: true,
+          },
+          value: {
+            type: String,
+            trim: true,
+            required: true,
+          },
+          label: {
+            type: String,
+            trim: true,
+            default: '',
+          },
+        },
+      ],
+      default: [],
+    },
+    applicationDetailsVerified: {
+      type: Boolean,
+      default: false,
+      index: true,
+    },
+    applicationExtractionStatus: {
+      type: String,
+      trim: true,
+      default: '',
     },
     recruiterEmail: {
       type: String,

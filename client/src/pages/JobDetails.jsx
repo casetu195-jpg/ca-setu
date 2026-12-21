@@ -9,6 +9,10 @@ import SEO from '../components/common/SEO';
 import { formatStipend, formatDate } from '../utils/helpers';
 import { trackJobView, trackApplyNowClick } from '../utils/analytics';
 import {
+  evaluateApplicationDestination,
+  resolveJobApplicationState,
+} from '../utils/applicationDestination';
+import {
   MapPin,
   Building2,
   Calendar,
@@ -33,196 +37,6 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-const BLOCKED_AGGREGATOR_DOMAINS = [
-  'caway.in',
-  'naukri.com',
-  'indeed.com',
-  'indeed.co.in',
-  'foundit.in',
-  'monsterindia.com',
-  'shine.com',
-  'internshala.com',
-  'freshersworld.com',
-  'timesjobs.com',
-  'instahyre.com',
-  'hirist.com',
-  'hirist.tech',
-  'iimjobs.com',
-  'glassdoor.com',
-  'glassdoor.co.in',
-  'simplyhired.com',
-  'simplyhired.co.in',
-  'jooble.org',
-  'caclubindia.com',
-  'casansaar.com',
-  'taxguru.in',
-  'cadwar.in',
-  'unstop.com',
-  'cutshort.io',
-  'apna.co',
-];
-
-const BLOCKED_SHORTENER_DOMAINS = [
-  'tinyurl.com',
-  't.co',
-  'cutt.ly',
-  'rb.gy',
-  'shorturl.at',
-  'is.gd',
-  'ow.ly',
-  'rebrand.ly',
-  'buff.ly',
-];
-
-const SUPPORTED_FORM_DOMAINS = [
-  'forms.gle',
-  'forms.office.com',
-  'forms.microsoft.com',
-  'typeform.com',
-  'forms.zohopublic.com',
-  'forms.zoho.com',
-  'forms.zohopublic.in',
-  'forms.zoho.in',
-];
-
-const SUPPORTED_ATS_DOMAINS = [
-  'myworkdayjobs.com',
-  'workday.com',
-  'greenhouse.io',
-  'lever.co',
-  'smartrecruiters.com',
-  'darwinbox.in',
-  'darwinbox.com',
-  'keka.com',
-  'talentlyft.com',
-  'recruitee.com',
-  'bamboohr.com',
-  'jobvite.com',
-  'taleo.net',
-  'successfactors.com',
-  'successfactors.eu',
-  'oraclecloud.com',
-  'sap.com',
-  'ashbyhq.com',
-  'rippling.com',
-  'freshteam.com',
-  'workable.com',
-  'icims.com',
-  'zohorecruit.com',
-  'zohorecruit.in',
-];
-
-function parseUrlDetails(urlStr) {
-  if (!urlStr || typeof urlStr !== 'string') return null;
-  let trimmed = urlStr.trim();
-  if (!trimmed || /^(javascript|data|vbscript):/i.test(trimmed)) return null;
-  if (!/^https?:\/\//i.test(trimmed)) {
-    trimmed = 'https://' + trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
-    return {
-      hostname: parsed.hostname.toLowerCase(),
-      pathname: parsed.pathname || '/',
-      fullUrl: parsed.href,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function isHostMatchingDomain(hostname, targetDomain) {
-  if (!hostname || !targetDomain) return false;
-  const h = hostname.toLowerCase();
-  const t = targetDomain.toLowerCase();
-  return h === t || h.endsWith('.' + t);
-}
-
-function isBlockedAggregator(hostname) {
-  if (!hostname) return false;
-  return BLOCKED_AGGREGATOR_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain));
-}
-
-function isBlockedShortener(hostname) {
-  if (!hostname) return false;
-  return BLOCKED_SHORTENER_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain));
-}
-
-function isSupportedApplicationPlatform(hostname, pathname) {
-  if (!hostname) return false;
-  if (isHostMatchingDomain(hostname, 'forms.gle')) return true;
-  if (isHostMatchingDomain(hostname, 'docs.google.com') && (pathname || '').startsWith('/forms')) return true;
-  if (SUPPORTED_FORM_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain))) return true;
-  if (SUPPORTED_ATS_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain))) return true;
-  return false;
-}
-
-function doesHostMatchCompany(hostname, companyName) {
-  if (!hostname || !companyName) return false;
-  const cleanComp = companyName
-    .toLowerCase()
-    .replace(/\b(private|pvt|limited|ltd|llp|chartered|accountants|firm|and|co|company|corp|corporation|inc|india)\b/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .trim();
-
-  const concatComp = cleanComp.replace(/\s+/g, '');
-  if (concatComp.length >= 3 && hostname.includes(concatComp)) {
-    return true;
-  }
-
-  const tokens = cleanComp.split(/\s+/).filter((t) => t.length >= 3);
-  for (const token of tokens) {
-    if (hostname.includes(token)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-function hasCareerSignals(hostname, pathname) {
-  if (!hostname) return false;
-  const hostParts = hostname.split('.');
-  const subdomain = hostParts[0];
-  const careerSubdomains = ['careers', 'career', 'jobs', 'job', 'talent', 'recruit', 'recruitment'];
-  if (careerSubdomains.includes(subdomain)) {
-    return true;
-  }
-
-  const p = (pathname || '').toLowerCase();
-  const careerPaths = ['/careers', '/career', '/jobs', '/job/', '/openings', '/open-roles', '/vacancies', '/apply'];
-  return careerPaths.some((cp) => p.includes(cp));
-}
-
-function evaluateApplicationDestination(urlStr, companyName = '') {
-  const parsed = parseUrlDetails(urlStr);
-  if (!parsed) {
-    return { isAllowed: false, isSupported: false, reason: 'Invalid URL' };
-  }
-
-  const { hostname, pathname } = parsed;
-
-  if (isBlockedAggregator(hostname) || isBlockedShortener(hostname)) {
-    return { isAllowed: false, isSupported: false, hostname, reason: 'Blocked aggregator or shortener' };
-  }
-
-  if (isHostMatchingDomain(hostname, 'linkedin.com') || isHostMatchingDomain(hostname, 'lnkd.in')) {
-    return { isAllowed: true, isSupported: true, hostname, reason: 'LinkedIn application destination' };
-  }
-
-  if (isSupportedApplicationPlatform(hostname, pathname)) {
-    return { isAllowed: true, isSupported: true, hostname, reason: 'Supported application platform or official form' };
-  }
-
-  if (doesHostMatchCompany(hostname, companyName)) {
-    return { isAllowed: true, isSupported: true, hostname, reason: 'Verified employer corporate portal' };
-  }
-
-  // Any other external employer URL
-  return { isAllowed: true, isSupported: true, hostname, reason: 'External application portal' };
-}
-
 function createClickIdempotencyKey() {
   try {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -246,7 +60,7 @@ export default function JobDetails() {
   const [isTrackingApply, setIsTrackingApply] = useState(false);
   const [applyTrackError, setApplyTrackError] = useState('');
   const [popupFallbackUrl, setPopupFallbackUrl] = useState('');
-  const pendingClickRef = useRef({ key: '', channel: '', jobId: '' });
+  const pendingClickRef = useRef({ key: '', channel: '', destination: '', jobId: '' });
   const trackedJobIdRef = useRef(null);
 
   // Fallback direct fetch if job not in memory/cached context
@@ -329,89 +143,77 @@ export default function JobDetails() {
     job.status !== 'Published' ||
     (job.expiresAt && new Date(job.expiresAt) < new Date());
 
-  const rawLink = (
-    job.applicationLink ||
-    job.applicationUrl ||
-    (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
-    ''
-  ).trim();
-  const parsedLink = rawLink ? parseUrlDetails(rawLink) : null;
-  const destEval = rawLink ? evaluateApplicationDestination(rawLink, displayName) : null;
-  const isLinkAllowedAndSupported = Boolean(parsedLink && destEval && destEval.isAllowed && destEval.isSupported);
+  // Resolve verified direct application channels cleanly across Cases A-E:
+  // Never redirects to LinkedIn, CA Buddy, Google News, or third-party aggregator posts.
+  const appState = resolveJobApplicationState(job);
+  const appMethod = appState.effectiveMethod; // 'external' | 'email' | 'multiple' | 'internal' | 'unavailable'
+  const safeExternalUrl = appState.primaryUrl;
+  const activeEmail = appState.primaryEmail;
+  const singleOpt = appState.options.length === 1 ? appState.options[0] : null;
+  const destEval = safeExternalUrl ? evaluateApplicationDestination(safeExternalUrl, displayName) : null;
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const hasValidRecruiterEmail = Boolean(job.recruiterEmail && emailRegex.test(job.recruiterEmail.trim()));
-
-  // Determine effective application method & labels strictly per CA Dwar rules:
-  // A. External URL / Google Form / LinkedIn: opens external destination directly on Apply Now
-  // B. Email: opens email client / copy email, never creates internal applications
-  // C. Internal: used ONLY when explicitly configured for internal applications
-  let appMethod = 'internal';
-  let safeExternalUrl = '';
-  let externalButtonLabel = 'Apply Now ↗';
+  let externalButtonLabel = 'Apply on Employer Site ↗';
   let mobileExternalButtonLabel = 'Apply Now ↗';
+  let destinationHint = '';
 
-  if (isLinkAllowedAndSupported && parsedLink) {
-    appMethod = 'external';
-    safeExternalUrl = parsedLink.fullUrl;
-    const lowerLink = safeExternalUrl.toLowerCase();
-    if (
-      lowerLink.includes('forms.gle') ||
-      lowerLink.includes('docs.google.com/forms') ||
-      lowerLink.includes('forms.office.com') ||
-      lowerLink.includes('typeform.com') ||
-      lowerLink.includes('forms.zoho')
-    ) {
-      externalButtonLabel = 'Apply Now (Google Form) ↗';
-      mobileExternalButtonLabel = 'Apply Now ↗';
-    } else if (lowerLink.includes('linkedin.com') || lowerLink.includes('lnkd.in')) {
-      externalButtonLabel = 'Apply Now (LinkedIn) ↗';
-      mobileExternalButtonLabel = 'Apply Now ↗';
-    } else {
-      externalButtonLabel = 'Apply Now ↗';
-      mobileExternalButtonLabel = 'Apply Now ↗';
-    }
-  } else if (hasValidRecruiterEmail || job.applicationMethod === 'email') {
-    appMethod = 'email';
-  } else if (job.applicationMethod === 'external') {
-    appMethod = 'external';
-    safeExternalUrl = '';
-  } else if (job.applicationMethod === 'internal') {
-    appMethod = 'internal';
-  } else {
-    appMethod = 'internal';
+  if (singleOpt?.type === 'google_form') {
+    externalButtonLabel = 'Apply via Google Form ↗';
+    mobileExternalButtonLabel = 'Google Form ↗';
+    destinationHint = 'Opens the employer application form directly in a new tab.';
+  } else if (singleOpt?.type === 'ats_portal') {
+    externalButtonLabel = 'Apply via Employer Portal ↗';
+    mobileExternalButtonLabel = 'Apply Portal ↗';
+    destinationHint = destEval?.hostname
+      ? `Opens employer recruitment portal on ${destEval.hostname}.`
+      : 'Opens employer recruitment portal directly.';
+  } else if (singleOpt?.type === 'official_website') {
+    externalButtonLabel = 'Apply on Official Career Page ↗';
+    mobileExternalButtonLabel = 'Career Page ↗';
+    destinationHint = destEval?.hostname
+      ? `Opens the official employer page on ${destEval.hostname}.`
+      : 'Opens the employer career page directly.';
   }
 
-  // Email subject and body formatting
-  const mailSubject = encodeURIComponent(`Application for ${job.title} - ${displayName}`);
-  const mailBody = encodeURIComponent(
-    `Dear Hiring Team at ${displayName},\n\nI am writing to express my interest in applying for the ${job.title} vacancy listed on CA Dwar (Ref: ${job.id || job._id || id}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
-  );
-  const mailtoHref = `mailto:${job.recruiterEmail || ''}?subject=${mailSubject}&body=${mailBody}`;
-  const gmailWebHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(job.recruiterEmail || '')}&su=${mailSubject}&body=${mailBody}`;
+  const buildEmailLinks = (targetEmail) => {
+    const emailAddr = targetEmail || activeEmail || '';
+    const subject = encodeURIComponent(`Application for ${job.title} - ${displayName}`);
+    const body = encodeURIComponent(
+      `Dear Hiring Team at ${displayName},\n\nI am writing to express my interest in applying for the ${job.title} vacancy listed on CA Dwar (Ref: ${job.id || job._id || id}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
+    );
+    return {
+      emailAddr,
+      mailtoHref: `mailto:${emailAddr}?subject=${subject}&body=${body}`,
+      gmailWebHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddr)}&su=${subject}&body=${body}`,
+    };
+  };
 
-  const handleCopyEmail = (e) => {
+  const { gmailWebHref } = buildEmailLinks(activeEmail);
+
+  const handleCopyEmail = (e, targetEmail = activeEmail) => {
     e?.preventDefault();
-    if (job.recruiterEmail && navigator.clipboard) {
-      navigator.clipboard.writeText(job.recruiterEmail);
+    if (targetEmail && navigator.clipboard) {
+      navigator.clipboard.writeText(targetEmail);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2500);
     }
   };
 
-  const handleTrackedApply = async (e, actionChannel = 'external_link') => {
+  const handleTrackedApply = async (e, actionChannel = 'external_link', selectedDestination = '') => {
     e?.preventDefault();
     if (isExpired || isTrackingApply) return;
 
     const targetJobId = String(job.id || job._id || id || '').trim();
     if (!targetJobId) return;
 
+    const normalizedDest = String(selectedDestination || '').trim();
+
     // Preserve the exact same idempotencyKey when retrying a failed attempt for this click action
     let idempotencyKey = '';
     if (
       pendingClickRef.current.key &&
       pendingClickRef.current.jobId === targetJobId &&
-      pendingClickRef.current.channel === actionChannel
+      pendingClickRef.current.channel === actionChannel &&
+      (pendingClickRef.current.destination || '') === normalizedDest
     ) {
       idempotencyKey = pendingClickRef.current.key;
     } else {
@@ -419,6 +221,7 @@ export default function JobDetails() {
       pendingClickRef.current = {
         key: idempotencyKey,
         channel: actionChannel,
+        destination: normalizedDest,
         jobId: targetJobId,
       };
     }
@@ -431,6 +234,7 @@ export default function JobDetails() {
       jobId: targetJobId,
       actionChannel,
       idempotencyKey,
+      destinationUrl: normalizedDest,
     });
 
     setIsTrackingApply(false);
@@ -443,7 +247,7 @@ export default function JobDetails() {
     }
 
     // Clear pending key after confirmed backend persistence
-    pendingClickRef.current = { key: '', channel: '', jobId: '' };
+    pendingClickRef.current = { key: '', channel: '', destination: '', jobId: '' };
 
     if (typeof res.applicantCount === 'number') {
       setLocalJob((prev) =>
@@ -467,14 +271,16 @@ export default function JobDetails() {
 
     if (actionChannel === 'email_mailto') {
       setEmailInitiated(true);
-      window.location.href = res.redirectUrl || mailtoHref;
+      const emailLinks = buildEmailLinks(selectedDestination || activeEmail);
+      window.location.href = emailLinks.mailtoHref;
       return;
     }
 
+    const emailLinks = buildEmailLinks(selectedDestination || activeEmail);
     const targetUrl =
       actionChannel === 'email_gmail'
-        ? gmailWebHref || res.redirectUrl
-        : res.redirectUrl || safeExternalUrl;
+        ? emailLinks.gmailWebHref || res.redirectUrl
+        : selectedDestination || res.redirectUrl || safeExternalUrl;
 
     if (!targetUrl) {
       setApplyTrackError('Application destination link is unavailable.');
@@ -701,13 +507,21 @@ export default function JobDetails() {
               >
                 Applications Closed
               </button>
+            ) : appMethod === 'multiple' ? (
+              <a
+                href="#apply-options-panel"
+                className="px-5 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2"
+              >
+                <Layers className="w-4 h-4" />
+                <span>Apply Options ({appState.options.length})</span>
+              </a>
             ) : appMethod === 'external' ? (
               safeExternalUrl ? (
                 <a
                   href={safeExternalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => handleTrackedApply(e, 'external_link')}
+                  onClick={(e) => handleTrackedApply(e, 'external_link', safeExternalUrl)}
                   aria-disabled={isTrackingApply}
                   className={`px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 ${
                     isTrackingApply ? 'opacity-70 pointer-events-none' : ''
@@ -716,25 +530,25 @@ export default function JobDetails() {
                   <ExternalLink className="w-4 h-4" />
                   <span>{isTrackingApply ? 'Recording...' : externalButtonLabel}</span>
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="px-6 py-3 bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed"
-                >
-                  Application Link Unavailable
-                </button>
-              )
+              ) : null
             ) : appMethod === 'email' ? (
               <button
                 type="button"
                 disabled={isTrackingApply}
-                onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+                onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
                 className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-70 cursor-pointer"
               >
                 <Mail className="w-4 h-4" />
                 <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
               </button>
+            ) : appMethod === 'unavailable' ? (
+              <a
+                href="#apply-options-panel"
+                className="px-4 py-2.5 bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs rounded-xl flex items-center gap-1.5"
+              >
+                <AlertCircle className="w-4 h-4 text-amber-700" />
+                <span>Direct Link Verification Needed</span>
+              </a>
             ) : alreadyApplied ? (
               <span className="px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600" />
@@ -861,7 +675,8 @@ export default function JobDetails() {
                   handleTrackedApply(
                     e,
                     pendingClickRef.current.channel ||
-                      (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                      (appMethod === 'email' ? 'email_mailto' : 'external_link'),
+                    pendingClickRef.current.destination || ''
                   )
                 }
                 className="px-4 py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-xl shrink-0 cursor-pointer disabled:opacity-60"
@@ -1053,73 +868,186 @@ export default function JobDetails() {
           </div>
 
           {/* PART 2.D: Secondary Apply Action Area (At bottom of description) */}
-          <div className="bg-[#F7F8FA] border-2 border-[#D9E2EC] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="space-y-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-[#102A43]">
-                Ready to submit your application?
-              </h3>
-              <p className="text-xs text-slate-600">
-                Deadline: <strong>{extractedDeadline || 'Active Opening'}</strong> · Role: {job.title}
-              </p>
-            </div>
+          <div id="apply-options-panel" className="bg-[#F7F8FA] border-2 border-[#D9E2EC] rounded-2xl p-5 sm:p-7 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 text-center sm:text-left">
+                <h3 className="text-base font-bold text-[#102A43]">
+                  Ready to submit your application?
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Deadline: <strong>{extractedDeadline || 'Active Opening'}</strong> · Role: {job.title}
+                </p>
+              </div>
 
-            <div className="shrink-0 w-full sm:w-auto">
-              {isExpired ? (
-                <button
-                  disabled
-                  className="w-full sm:w-auto px-6 py-3 bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed"
-                >
-                  Applications Closed
-                </button>
-              ) : appMethod === 'external' ? (
-                safeExternalUrl ? (
-                  <a
-                    href={safeExternalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => handleTrackedApply(e, 'external_link')}
-                    aria-disabled={isTrackingApply}
-                    className={`w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 ${
-                      isTrackingApply ? 'opacity-70 pointer-events-none' : ''
-                    }`}
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    <span>{isTrackingApply ? 'Recording...' : externalButtonLabel}</span>
-                  </a>
-                ) : (
+              <div className="shrink-0 w-full sm:w-auto">
+                {isExpired ? (
                   <button
-                    type="button"
                     disabled
                     className="w-full sm:w-auto px-6 py-3 bg-slate-200 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed"
                   >
-                    Application Link Unavailable
+                    Applications Closed
                   </button>
-                )
-              ) : appMethod === 'email' ? (
-                <button
-                  type="button"
-                  disabled={isTrackingApply}
-                  onClick={(e) => handleTrackedApply(e, 'email_mailto')}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
-                </button>
-              ) : alreadyApplied ? (
-                <span className="w-full sm:w-auto px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Application Submitted ✓</span>
-                </span>
-              ) : (
-                <button
-                  onClick={handleOpenInternalApply}
-                  className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Apply on CA Dwar</span>
-                </button>
-              )}
+                ) : appMethod === 'external' ? (
+                  safeExternalUrl ? (
+                    <a
+                      href={safeExternalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => handleTrackedApply(e, 'external_link', safeExternalUrl)}
+                      aria-disabled={isTrackingApply}
+                      className={`w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 ${
+                        isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                      }`}
+                    >
+                      <ExternalLink className="w-4 h-4" />
+                      <span>{isTrackingApply ? 'Recording...' : externalButtonLabel}</span>
+                    </a>
+                  ) : null
+                ) : appMethod === 'email' ? (
+                  <button
+                    type="button"
+                    disabled={isTrackingApply}
+                    onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
+                    className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
+                  </button>
+                ) : appMethod === 'multiple' ? (
+                  <span className="inline-flex w-full sm:w-auto px-4 py-2.5 bg-white border border-[#D9E2EC] text-[#102A43] font-bold text-xs rounded-xl items-center justify-center gap-1.5">
+                    <Layers className="w-3.5 h-3.5 text-[#176B87]" />
+                    <span>Choose Application Method Below ({appState.options.length})</span>
+                  </span>
+                ) : appMethod === 'unavailable' ? (
+                  <span className="inline-flex w-full sm:w-auto px-4 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs rounded-xl items-center justify-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Flagged for Direct Link Verification</span>
+                  </span>
+                ) : alreadyApplied ? (
+                  <span className="w-full sm:w-auto px-5 py-3 bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs rounded-xl flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <span>Application Submitted ✓</span>
+                  </span>
+                ) : (
+                  <button
+                    onClick={handleOpenInternalApply}
+                    className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>Apply on CA Dwar</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {!isExpired && appMethod === 'email' && activeEmail && (
+              <div className="bg-white border border-[#D9E2EC] rounded-xl p-3.5 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-700">Direct Application Email:</span>
+                  <button
+                    type="button"
+                    onClick={(e) => handleCopyEmail(e, activeEmail)}
+                    className="text-[#176B87] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                  >
+                    {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                    <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
+                  </button>
+                </div>
+                <div className="font-bold text-[#102A43] break-all select-all bg-[#F7F8FA] p-2 rounded-lg border border-[#E2E8F0]">
+                  {activeEmail}
+                </div>
+                <a
+                  href={gmailWebHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => handleTrackedApply(e, 'email_gmail', activeEmail)}
+                  className="w-full py-2 bg-[#F7F8FA] hover:bg-slate-100 border border-[#D9E2EC] text-slate-800 font-bold text-xs rounded-lg flex items-center justify-center gap-2"
+                >
+                  <Mail className="w-3.5 h-3.5 text-red-500" />
+                  <span>Open in Gmail (Web) ↗</span>
+                </a>
+              </div>
+            )}
+
+            {!isExpired && appMethod === 'multiple' && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#E2E8F0]">
+                {appState.options.map((opt, idx) =>
+                  opt.type === 'email' ? (
+                    <div
+                      key={`${opt.type}-${idx}`}
+                      className="bg-white border border-[#D9E2EC] rounded-xl p-3.5 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#176B87]">
+                          {opt.label || 'Email Application'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopyEmail(e, opt.value)}
+                          className="text-[11px] font-semibold text-[#176B87] hover:underline flex items-center gap-1 cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                      <p className="text-xs font-bold text-[#102A43] break-all">{opt.value}</p>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={isTrackingApply}
+                          onClick={(e) => handleTrackedApply(e, 'email_mailto', opt.value)}
+                          className="flex-1 py-2 px-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Email App</span>
+                        </button>
+                        <a
+                          href={buildEmailLinks(opt.value).gmailWebHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => handleTrackedApply(e, 'email_gmail', opt.value)}
+                          className="py-2 px-3 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-lg flex items-center justify-center gap-1"
+                        >
+                          <span>Gmail ↗</span>
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    <div
+                      key={`${opt.type}-${idx}`}
+                      className="bg-white border border-[#D9E2EC] rounded-xl p-3.5 flex flex-col justify-between gap-2"
+                    >
+                      <div className="space-y-0.5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#176B87]">
+                          {opt.type === 'google_form'
+                            ? 'Direct Application Form'
+                            : opt.type === 'ats_portal'
+                            ? 'Employer ATS Portal'
+                            : 'Official Employer Website'}
+                        </span>
+                        <p className="text-[11px] text-slate-500 break-all line-clamp-1">{opt.value}</p>
+                      </div>
+                      <a
+                        href={opt.value}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => handleTrackedApply(e, 'external_link', opt.value)}
+                        className="w-full py-2 px-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>{opt.label || 'Open Application Link ↗'}</span>
+                      </a>
+                    </div>
+                  )
+                )}
+              </div>
+            )}
+
+            {!isExpired && appMethod === 'unavailable' && (
+              <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+                <strong>Direct Application Details Unavailable:</strong> {appState.unavailableReason} Third-party aggregator or LinkedIn posts are not used for Apply Now redirects.
+              </div>
+            )}
           </div>
         </div>
 
@@ -1149,7 +1077,8 @@ export default function JobDetails() {
                     handleTrackedApply(
                       e,
                       pendingClickRef.current.channel ||
-                        (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                        (appMethod === 'email' ? 'email_mailto' : 'external_link'),
+                      pendingClickRef.current.destination || ''
                     )
                   }
                   className="w-full py-2 bg-rose-700 hover:bg-rose-800 text-white font-bold text-xs rounded-lg cursor-pointer disabled:opacity-60"
@@ -1182,40 +1111,100 @@ export default function JobDetails() {
                 <p className="text-xs font-bold text-rose-800">Applications Closed</p>
                 <p className="text-[11px] text-rose-600">This vacancy is no longer accepting new applicants.</p>
               </div>
+            ) : appMethod === 'multiple' ? (
+              /* Case D: Multiple Verified Direct Application Methods */
+              <div className="space-y-3">
+                <p className="text-xs font-bold text-[#102A43]">
+                  Select your preferred direct application channel:
+                </p>
+                {appState.options.map((opt, idx) =>
+                  opt.type === 'email' ? (
+                    <div
+                      key={`desk-${opt.type}-${idx}`}
+                      className="p-3 bg-[#F7F8FA] border border-[#D9E2EC] rounded-xl space-y-2"
+                    >
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-bold text-[#176B87]">{opt.label || 'Recruiter Email'}</span>
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopyEmail(e, opt.value)}
+                          className="text-[#176B87] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </button>
+                      </div>
+                      <p className="text-xs font-bold text-[#102A43] break-all bg-white px-2.5 py-1.5 rounded-lg border border-[#E2E8F0]">
+                        {opt.value}
+                      </p>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          disabled={isTrackingApply}
+                          onClick={(e) => handleTrackedApply(e, 'email_mailto', opt.value)}
+                          className="flex-1 py-2.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
+                        >
+                          <Mail className="w-3.5 h-3.5" />
+                          <span>Apply via Email</span>
+                        </button>
+                        <a
+                          href={buildEmailLinks(opt.value).gmailWebHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => handleTrackedApply(e, 'email_gmail', opt.value)}
+                          className="px-3 py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl flex items-center justify-center"
+                        >
+                          Gmail ↗
+                        </a>
+                      </div>
+                    </div>
+                  ) : (
+                    <a
+                      key={`desk-${opt.type}-${idx}`}
+                      href={opt.value}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => handleTrackedApply(e, 'external_link', opt.value)}
+                      aria-disabled={isTrackingApply}
+                      className={`w-full py-3 px-4 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-between gap-2 ${
+                        isTrackingApply ? 'opacity-70 pointer-events-none' : ''
+                      }`}
+                    >
+                      <span className="truncate">{opt.label || 'Open Employer Link'}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    </a>
+                  )
+                )}
+              </div>
             ) : appMethod === 'external' ? (
-              /* Method 1: External Application Link */
+              /* Cases B & C: Direct Google Form, Official Career Page, or ATS Portal */
               <div className="space-y-3">
                 {safeExternalUrl ? (
                   <a
                     href={safeExternalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(e) => handleTrackedApply(e, 'external_link')}
+                    onClick={(e) => handleTrackedApply(e, 'external_link', safeExternalUrl)}
                     aria-disabled={isTrackingApply}
                     className={`w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 ${
                       isTrackingApply ? 'opacity-70 pointer-events-none' : ''
                     }`}
                   >
                     <ExternalLink className="w-4 h-4" />
-                    <span>{isTrackingApply ? 'Recording & Redirecting...' : externalButtonLabel}</span>
+                    <span>{isTrackingApply ? 'Recording & Opening...' : externalButtonLabel}</span>
                   </a>
-                ) : (
-                  <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>Application link is not configured for this vacancy.</span>
-                  </div>
-                )}
+                ) : null}
                 <p className="text-[11px] text-slate-500 text-center leading-relaxed">
-                  Your Apply Now click is recorded on CA Dwar before continuing to the employer's destination.
+                  {destinationHint || 'Redirects directly to the verified employer application destination.'}
                 </p>
               </div>
             ) : appMethod === 'email' ? (
-              /* Method 2: Recruiter / Firm Email (PART 4 FIX) */
+              /* Case A: Recruiter / Firm Email */
               <div className="space-y-3">
                 <button
                   type="button"
                   disabled={isTrackingApply}
-                  onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+                  onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
                   className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
                 >
                   <Mail className="w-4 h-4" />
@@ -1240,7 +1229,7 @@ export default function JobDetails() {
                   href={gmailWebHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={(e) => handleTrackedApply(e, 'email_gmail')}
+                  onClick={(e) => handleTrackedApply(e, 'email_gmail', activeEmail)}
                   aria-disabled={isTrackingApply}
                   className={`w-full py-2.5 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-slate-800 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2 shadow-2xs ${
                     isTrackingApply ? 'opacity-70 pointer-events-none' : ''
@@ -1256,23 +1245,37 @@ export default function JobDetails() {
                     <span className="font-semibold text-slate-700">Application Email:</span>
                     <button
                       type="button"
-                      onClick={handleCopyEmail}
-                      className="text-[#176B87] hover:underline font-bold flex items-center gap-1"
+                      onClick={(e) => handleCopyEmail(e, activeEmail)}
+                      className="text-[#176B87] hover:underline font-bold flex items-center gap-1 cursor-pointer"
                     >
                       {copiedEmail ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                       <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
                     </button>
                   </div>
                   <div className="font-bold text-[#102A43] text-xs break-all select-all bg-white p-2 rounded-lg border border-[#E2E8F0]">
-                    {job.recruiterEmail}
+                    {activeEmail}
                   </div>
                   <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-900 leading-relaxed font-medium">
                     Note: Opening an email draft does not submit your inquiry until you send the email from your mail client.
                   </div>
                 </div>
               </div>
+            ) : appMethod === 'unavailable' ? (
+              /* Case E: Direct Application Details Unavailable (Third-party / Verification Needed) */
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2 text-xs text-amber-950">
+                <div className="flex items-center gap-2 font-bold text-amber-900">
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+                  <span>Direct Application Details Unavailable</span>
+                </div>
+                <p className="text-[11px] text-amber-900 leading-relaxed">
+                  {appState.unavailableReason}
+                </p>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold text-amber-800">
+                  <span>Flagged for Admin Verification</span>
+                </div>
+              </div>
             ) : (
-              /* Method 3: Direct Platform Application */
+              /* Genuine Internal Employer Portal Application Only */
               <div className="space-y-2">
                 {alreadyApplied ? (
                   <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-center space-y-1">
@@ -1286,13 +1289,13 @@ export default function JobDetails() {
                   <>
                     <button
                       onClick={handleOpenInternalApply}
-                      className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <Send className="w-4 h-4" />
                       <span>Apply on CA Dwar</span>
                     </button>
                     <p className="text-[11px] text-slate-400 text-center">
-                      Direct 1-click submission recorded in platform database.
+                      Direct submission to the employer's CA Dwar portal.
                     </p>
                   </>
                 )}
@@ -1334,7 +1337,8 @@ export default function JobDetails() {
                   handleTrackedApply(
                     e,
                     pendingClickRef.current.channel ||
-                      (appMethod === 'email' ? 'email_mailto' : 'external_link')
+                      (appMethod === 'email' ? 'email_mailto' : 'external_link'),
+                    pendingClickRef.current.destination || ''
                   )
                 }
                 className="px-3 py-1.5 bg-rose-700 text-white font-bold rounded-lg shrink-0"
@@ -1376,13 +1380,21 @@ export default function JobDetails() {
             <span className="px-4 py-2.5 bg-slate-100 text-slate-500 text-xs font-bold rounded-xl">
               Closed
             </span>
+          ) : appMethod === 'multiple' ? (
+            <a
+              href="#apply-options-panel"
+              className="px-4 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5"
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Choose Option ({appState.options.length})</span>
+            </a>
           ) : appMethod === 'external' ? (
             safeExternalUrl ? (
               <a
                 href={safeExternalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(e) => handleTrackedApply(e, 'external_link')}
+                onClick={(e) => handleTrackedApply(e, 'external_link', safeExternalUrl)}
                 aria-disabled={isTrackingApply}
                 className={`px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 ${
                   isTrackingApply ? 'opacity-70 pointer-events-none' : ''
@@ -1391,19 +1403,24 @@ export default function JobDetails() {
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>{isTrackingApply ? 'Recording...' : mobileExternalButtonLabel}</span>
               </a>
-            ) : (
-              <span className="text-xs text-slate-500 font-medium">Link Unavailable</span>
-            )
+            ) : null
           ) : appMethod === 'email' ? (
             <button
               type="button"
               disabled={isTrackingApply}
-              onClick={(e) => handleTrackedApply(e, 'email_mailto')}
+              onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
               className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 disabled:opacity-70"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
             </button>
+          ) : appMethod === 'unavailable' ? (
+            <a
+              href="#apply-options-panel"
+              className="px-3.5 py-2 bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold rounded-xl"
+            >
+              Verification Needed
+            </a>
           ) : alreadyApplied ? (
             <span className="px-4 py-2.5 bg-emerald-50 text-emerald-800 text-xs font-bold rounded-xl border border-emerald-200">
               Applied ✓

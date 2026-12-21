@@ -2,6 +2,23 @@ import crypto from 'crypto';
 import { Job } from '../models/Job.js';
 import { Company } from '../models/Company.js';
 import { User } from '../models/User.js';
+import {
+  BLOCKED_SHORTENER_DOMAINS,
+  SUPPORTED_ATS_DOMAINS,
+  SUPPORTED_FORM_DOMAINS,
+  THIRD_PARTY_SOURCE_DOMAINS,
+  evaluateApplicationDestination,
+  resolveJobApplicationState,
+  sanitizeEmail,
+} from '../utils/applicationDestination.js';
+
+export {
+  BLOCKED_SHORTENER_DOMAINS,
+  SUPPORTED_ATS_DOMAINS,
+  SUPPORTED_FORM_DOMAINS,
+  THIRD_PARTY_SOURCE_DOMAINS as BLOCKED_AGGREGATOR_DOMAINS,
+  evaluateApplicationDestination,
+};
 
 /**
  * Timing-safe string comparison to prevent timing attacks on API keys
@@ -12,257 +29,6 @@ function safeTimingCompare(a, b) {
   const bufB = Buffer.from(b);
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
-}
-
-/**
- * Known third-party job aggregators, generic listing portals, and competing platforms.
- * Candidate Apply buttons must never direct applicants to generic job boards or competing aggregators.
- */
-export const BLOCKED_AGGREGATOR_DOMAINS = [
-  'caway.in',
-  'naukri.com',
-  'indeed.com',
-  'indeed.co.in',
-  'foundit.in',
-  'monsterindia.com',
-  'shine.com',
-  'internshala.com',
-  'freshersworld.com',
-  'timesjobs.com',
-  'instahyre.com',
-  'hirist.com',
-  'hirist.tech',
-  'iimjobs.com',
-  'glassdoor.com',
-  'glassdoor.co.in',
-  'simplyhired.com',
-  'simplyhired.co.in',
-  'jooble.org',
-  'caclubindia.com',
-  'casansaar.com',
-  'taxguru.in',
-  'cadwar.in',
-  'unstop.com',
-  'cutshort.io',
-  'apna.co',
-];
-
-/**
- * URL shorteners and masking domains that obscure the true destination.
- */
-export const BLOCKED_SHORTENER_DOMAINS = [
-  'tinyurl.com',
-  't.co',
-  'cutt.ly',
-  'rb.gy',
-  'shorturl.at',
-  'is.gd',
-  'ow.ly',
-  'rebrand.ly',
-  'buff.ly',
-];
-
-/**
- * Supported Application Form platforms commonly used by employers.
- * Note: A URL on these platforms confirms the technical interface type,
- * but manual verification is still required to confirm it was created by the stated employer.
- */
-export const SUPPORTED_FORM_DOMAINS = [
-  'forms.gle',
-  'forms.office.com',
-  'forms.microsoft.com',
-  'typeform.com',
-  'forms.zohopublic.com',
-  'forms.zoho.com',
-  'forms.zohopublic.in',
-  'forms.zoho.in',
-];
-
-/**
- * Supported Enterprise Applicant Tracking Systems (ATS) used by employers.
- */
-export const SUPPORTED_ATS_DOMAINS = [
-  'myworkdayjobs.com',
-  'workday.com',
-  'greenhouse.io',
-  'lever.co',
-  'smartrecruiters.com',
-  'darwinbox.in',
-  'darwinbox.com',
-  'keka.com',
-  'talentlyft.com',
-  'recruitee.com',
-  'bamboohr.com',
-  'jobvite.com',
-  'taleo.net',
-  'successfactors.com',
-  'successfactors.eu',
-  'oraclecloud.com',
-  'sap.com',
-  'ashbyhq.com',
-  'rippling.com',
-  'freshteam.com',
-  'workable.com',
-  'icims.com',
-  'zohorecruit.com',
-  'zohorecruit.in',
-];
-
-/**
- * Parse URL safely, extracting normalized hostname and pathname
- */
-export function parseUrlDetails(urlStr) {
-  if (!urlStr || typeof urlStr !== 'string') return null;
-  let trimmed = urlStr.trim();
-  if (!/^https?:\/\//i.test(trimmed)) {
-    trimmed = 'https://' + trimmed;
-  }
-  try {
-    const parsed = new URL(trimmed);
-    return {
-      hostname: parsed.hostname.toLowerCase(),
-      pathname: parsed.pathname || '/',
-      search: parsed.search || '',
-      fullUrl: parsed.href,
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Validates whether a hostname matches a domain or its subdomains.
- * Prevents false positives where domain is in query string or an unrelated word.
- */
-export function isHostMatchingDomain(hostname, targetDomain) {
-  if (!hostname || !targetDomain) return false;
-  const h = hostname.toLowerCase();
-  const t = targetDomain.toLowerCase();
-  return h === t || h.endsWith('.' + t);
-}
-
-export function isBlockedAggregator(hostname) {
-  if (!hostname) return false;
-  return BLOCKED_AGGREGATOR_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain));
-}
-
-export function isBlockedShortener(hostname) {
-  if (!hostname) return false;
-  return BLOCKED_SHORTENER_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain));
-}
-
-export function isSupportedApplicationPlatform(hostname, pathname) {
-  if (!hostname) return false;
-  if (isHostMatchingDomain(hostname, 'forms.gle')) return true;
-  if (isHostMatchingDomain(hostname, 'docs.google.com') && (pathname || '').startsWith('/forms')) return true;
-  if (SUPPORTED_FORM_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain))) return true;
-  if (SUPPORTED_ATS_DOMAINS.some((domain) => isHostMatchingDomain(hostname, domain))) return true;
-  return false;
-}
-
-export function doesHostMatchCompany(hostname, companyName) {
-  if (!hostname || !companyName) return false;
-  const cleanComp = companyName
-    .toLowerCase()
-    .replace(/\b(private|pvt|limited|ltd|llp|chartered|accountants|firm|and|co|company|corp|corporation|inc|india)\b/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .trim();
-
-  const concatComp = cleanComp.replace(/\s+/g, '');
-  if (concatComp.length >= 3 && hostname.includes(concatComp)) {
-    return true;
-  }
-
-  const tokens = cleanComp.split(/\s+/).filter((t) => t.length >= 3);
-  for (const token of tokens) {
-    if (hostname.includes(token)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-export function hasCareerSignals(hostname, pathname) {
-  if (!hostname) return false;
-  const hostParts = hostname.split('.');
-  const subdomain = hostParts[0];
-  const careerSubdomains = ['careers', 'career', 'jobs', 'job', 'talent', 'recruit', 'recruitment'];
-  if (careerSubdomains.includes(subdomain)) {
-    return true;
-  }
-
-  const p = (pathname || '').toLowerCase();
-  const careerPaths = ['/careers', '/career', '/jobs', '/job/', '/openings', '/open-roles', '/vacancies', '/apply'];
-  return careerPaths.some((cp) => p.includes(cp));
-}
-
-/**
- * Comprehensive destination evaluation using strict hostname parsing.
- * Evaluates whether a destination URL is supported and appropriate for candidates.
- * Note: Automated checks verify platform type; human verification (Verification Status = Verified)
- * is strictly required to confirm that the specific form, portal, or recruiter email belongs to the employer.
- */
-export function evaluateApplicationDestination(urlStr, companyName = '') {
-  const parsed = parseUrlDetails(urlStr);
-  if (!parsed) {
-    return {
-      status: 'INVALID_URL',
-      isAllowed: false,
-      isSupported: false,
-      reason: 'The provided application URL could not be parsed as a valid web address.',
-    };
-  }
-
-  const { hostname, pathname } = parsed;
-
-  if (isBlockedAggregator(hostname) || isBlockedShortener(hostname)) {
-    return {
-      status: 'BLOCKED_DESTINATION',
-      isAllowed: false,
-      isSupported: false,
-      hostname,
-      reason: `Application destination '${hostname}' is a third-party aggregator or generic masking shortener.`,
-    };
-  }
-
-  if (isHostMatchingDomain(hostname, 'linkedin.com') || isHostMatchingDomain(hostname, 'lnkd.in')) {
-    return {
-      status: 'SUPPORTED_PLATFORM',
-      isAllowed: true,
-      isSupported: true,
-      hostname,
-      reason: 'Official LinkedIn application link.',
-    };
-  }
-
-  if (isSupportedApplicationPlatform(hostname, pathname)) {
-    return {
-      status: 'SUPPORTED_PLATFORM',
-      isAllowed: true,
-      isSupported: true,
-      hostname,
-      reason: 'Supported employer application platform or official form provider.',
-    };
-  }
-
-  if (doesHostMatchCompany(hostname, companyName)) {
-    return {
-      status: 'MATCHING_EMPLOYER_DOMAIN',
-      isAllowed: true,
-      isSupported: true,
-      hostname,
-      reason: 'Employer corporate domain matching the hiring entity name.',
-    };
-  }
-
-  return {
-    status: 'EXTERNAL_PORTAL',
-    isAllowed: true,
-    isSupported: true,
-    hostname,
-    reason: 'Verified external employer application portal.',
-  };
 }
 
 /**
@@ -539,53 +305,63 @@ export async function publishJobFromAutomation(req, res, next) {
 
     const sourceUrl = (body.originalSourceUrl || body['Original Source URL'] || body.sourceUrl || '').toString().trim();
 
-    // Application Method & Destination Validation
-    let applicationMethod = (body.applicationMethod || body['Application Method'] || '').toString().toLowerCase().trim();
-    let applicationLink = (body.applicationUrl || body['Application URL'] || body.applicationLink || '').toString().trim();
-    let recruiterEmail = (body.contactDetails || body['Contact Details'] || body.recruiterEmail || '').toString().trim();
+    // Structured Application Method & Destination Validation (Strict separation from sourceUrl)
+    let rawApplicationLink = (body.applicationUrl || body['Application URL'] || body.applicationLink || '').toString().trim();
+    let applicationFormUrl = (body.applicationFormUrl || '').toString().trim();
+    let officialApplicationUrl = (body.officialApplicationUrl || '').toString().trim();
+    let applicationPortalUrl = (body.applicationPortalUrl || '').toString().trim();
+    const rawRecruiterEmail = (body.contactDetails || body['Contact Details'] || body.recruiterEmail || '').toString().trim();
+    const recruiterEmail = sanitizeEmail(rawRecruiterEmail);
+    const isEmailValid = Boolean(recruiterEmail);
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isEmailValid = recruiterEmail && emailRegex.test(recruiterEmail);
-
-    // Safeguard: Strict Hostname Parsing & Destination Verification for Application Destination
-    if (applicationLink) {
-      const destEval = evaluateApplicationDestination(applicationLink, companyName);
-
+    // Reject raw third-party/blocked link on publish-job unless a valid email or structured direct link is provided
+    let blockedReason = '';
+    if (rawApplicationLink) {
+      const destEval = evaluateApplicationDestination(rawApplicationLink, companyName);
       if (!destEval.isAllowed || !destEval.isSupported) {
-        if (isEmailValid) {
-          // Fall back cleanly to verified recruiter email destination and clear disallowed/unverified link
-          applicationMethod = 'email';
-          applicationLink = '';
-        } else {
-          // No verified employer application channel available: reject publication and hold for manual verification
-          return res.status(400).json({
-            success: false,
-            message: `Vacancy rejected: ${destEval.reason}`,
-          });
-        }
+        blockedReason = destEval.reason;
+        rawApplicationLink = '';
       } else {
-        // Link format is supported and allowed: normalize protocol
-        if (!applicationLink.startsWith('http://') && !applicationLink.startsWith('https://')) {
-          applicationLink = 'https://' + applicationLink;
-        }
+        rawApplicationLink = destEval.fullUrl;
       }
     }
 
-    // Require at least one verified application destination or verified recruiter email
-    if (!applicationLink && !isEmailValid) {
+    const candidateState = resolveJobApplicationState({
+      companyName,
+      description,
+      applicationMethod: (body.applicationMethod || '').toString().toLowerCase().trim(),
+      applicationLink: rawApplicationLink,
+      applicationFormUrl,
+      officialApplicationUrl,
+      applicationPortalUrl,
+      applicationOptions: Array.isArray(body.applicationOptions) ? body.applicationOptions : [],
+      recruiterEmail,
+      sourceUrl,
+      postingSource: 'sheets_automation',
+    });
+
+    if (!candidateState.options.length) {
       return res.status(400).json({
         success: false,
-        message: 'Vacancy rejected: No verified employer application destination or verified recruiter email was provided. Vacancies must contain either a confirmed employer career portal, recognized ATS link, confirmed employer form (Google/Microsoft), or verified recruiter email to be published.',
+        message:
+          blockedReason
+            ? `Vacancy rejected: ${blockedReason}`
+            : 'Vacancy rejected: No verified direct employer application destination (official career portal, ATS portal, Google/Microsoft Form, or recruiter email) was provided.',
       });
     }
 
-    if (applicationLink) {
-      applicationMethod = 'external';
-    } else if (isEmailValid) {
-      applicationMethod = 'email';
-    } else {
-      applicationMethod = 'internal';
-    }
+    const firstForm = candidateState.options.find((o) => o.type === 'google_form')?.value || '';
+    const firstPortal = candidateState.options.find((o) => o.type === 'ats_portal')?.value || '';
+    const firstOfficial = candidateState.options.find((o) => o.type === 'official_website')?.value || '';
+    const applicationLink = candidateState.primaryUrl || '';
+    const applicationMethod =
+      candidateState.options.length > 1
+        ? 'multiple'
+        : candidateState.effectiveMethod;
+    const applicationOptions = candidateState.options;
+    const applicationDetailsVerified = true;
+    const applicationExtractionStatus =
+      candidateState.options.length > 1 ? 'multiple_options' : 'extracted_direct';
 
     // 4. Locate or Create Partner Company Record
     const escapedName = companyName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -641,8 +417,14 @@ export async function publishJobFromAutomation(req, res, next) {
         existingJob.deadline = deadline;
         existingJob.description = description;
         existingJob.applicationMethod = applicationMethod;
-        existingJob.applicationLink = applicationMethod === 'external' ? applicationLink : '';
-        existingJob.recruiterEmail = applicationMethod === 'email' ? recruiterEmail : '';
+        existingJob.applicationLink = applicationLink;
+        existingJob.applicationFormUrl = firstForm;
+        existingJob.officialApplicationUrl = firstOfficial;
+        existingJob.applicationPortalUrl = firstPortal;
+        existingJob.applicationOptions = applicationOptions;
+        existingJob.applicationDetailsVerified = applicationDetailsVerified;
+        existingJob.applicationExtractionStatus = applicationExtractionStatus;
+        existingJob.recruiterEmail = candidateState.primaryEmail || '';
         existingJob.sourceUrl = sourceUrl;
         existingJob.status = 'Published';
         existingJob.isAdminVerified = true;
@@ -687,8 +469,14 @@ export async function publishJobFromAutomation(req, res, next) {
       deadline,
       description,
       applicationMethod,
-      applicationLink: applicationMethod === 'external' ? applicationLink : '',
-      recruiterEmail: applicationMethod === 'email' ? recruiterEmail : '',
+      applicationLink,
+      applicationFormUrl: firstForm,
+      officialApplicationUrl: firstOfficial,
+      applicationPortalUrl: firstPortal,
+      applicationOptions,
+      applicationDetailsVerified,
+      applicationExtractionStatus,
+      recruiterEmail: candidateState.primaryEmail || '',
       sourceUrl,
       status: 'Published',
       postedByRole: 'admin',

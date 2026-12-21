@@ -1,161 +1,94 @@
 import mongoose from 'mongoose';
 import { ApplyClick } from '../models/ApplyClick.js';
 import { Job } from '../models/Job.js';
+import {
+  EMAIL_REGEX,
+  evaluateApplicationDestination,
+  resolveJobApplicationState,
+  sanitizeEmail,
+} from '../utils/applicationDestination.js';
 
-const BLOCKED_AGGREGATOR_DOMAINS = [
-  'caway.in',
-  'naukri.com',
-  'indeed.com',
-  'indeed.co.in',
-  'foundit.in',
-  'monsterindia.com',
-  'shine.com',
-  'internshala.com',
-  'freshersworld.com',
-  'timesjobs.com',
-  'instahyre.com',
-  'hirist.com',
-  'hirist.tech',
-  'iimjobs.com',
-  'glassdoor.com',
-  'glassdoor.co.in',
-  'simplyhired.com',
-  'simplyhired.co.in',
-  'jooble.org',
-  'caclubindia.com',
-  'casansaar.com',
-  'taxguru.in',
-  'cadwar.in',
-  'unstop.com',
-  'cutshort.io',
-  'apna.co',
-];
+function classifyStoredDestination(
+  job,
+  requestedActionChannel = 'external_link',
+  requestedDestination = ''
+) {
+  const state = resolveJobApplicationState(job);
+  const candidateDest = String(requestedDestination || '').trim();
 
-const BLOCKED_SHORTENER_DOMAINS = [
-  'tinyurl.com',
-  't.co',
-  'cutt.ly',
-  'rb.gy',
-  'shorturl.at',
-  'is.gd',
-  'ow.ly',
-  'rebrand.ly',
-  'buff.ly',
-];
+  if (requestedActionChannel === 'email_mailto' || requestedActionChannel === 'email_gmail') {
+    const emailOptions = state.options.filter((o) => o.type === 'email');
+    const selectedEmail =
+      candidateDest && emailOptions.some((o) => o.value.toLowerCase() === candidateDest.toLowerCase())
+        ? sanitizeEmail(candidateDest)
+        : state.primaryEmail || sanitizeEmail(job.recruiterEmail);
 
-const SUPPORTED_ATS_DOMAINS = [
-  'myworkdayjobs.com',
-  'workday.com',
-  'greenhouse.io',
-  'lever.co',
-  'smartrecruiters.com',
-  'darwinbox.in',
-  'darwinbox.com',
-  'keka.com',
-  'talentlyft.com',
-  'recruitee.com',
-  'bamboohr.com',
-  'jobvite.com',
-  'taleo.net',
-  'successfactors.com',
-  'successfactors.eu',
-  'oraclecloud.com',
-  'icims.com',
-  'ashbyhq.com',
-  'zohorecruit.com',
-  'zohorecruit.in',
-];
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function isHostMatchingDomain(hostname, domain) {
-  return hostname === domain || hostname.endsWith('.' + domain);
-}
-
-function classifyStoredDestination(job, requestedActionChannel = 'external_link') {
-  const rawExternal = String(
-    job.applicationLink ||
-      job.applicationUrl ||
-      (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
-      ''
-  ).trim();
-
-  if (rawExternal) {
-    const withProtocol =
-      rawExternal.startsWith('http://') || rawExternal.startsWith('https://')
-        ? rawExternal
-        : `https://${rawExternal}`;
-
-    let parsed = null;
-    try {
-      parsed = new URL(withProtocol);
-    } catch {
-      return { error: 'Stored application link is not a valid URL.' };
+    if (!selectedEmail) {
+      return { error: 'No valid direct recruiter email is available for this vacancy.' };
     }
 
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      return { error: 'Unsupported application URL protocol.' };
-    }
-
-    const hostname = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    const pathname = (parsed.pathname || '').toLowerCase();
-
-    if (
-      BLOCKED_AGGREGATOR_DOMAINS.some((d) => isHostMatchingDomain(hostname, d)) ||
-      BLOCKED_SHORTENER_DOMAINS.some((d) => isHostMatchingDomain(hostname, d))
-    ) {
-      return { error: 'Stored application URL points to a blocked aggregator or shortener domain.' };
-    }
-
-    let destinationType = 'company_website';
-    if (
-      isHostMatchingDomain(hostname, 'forms.gle') ||
-      (isHostMatchingDomain(hostname, 'docs.google.com') && pathname.startsWith('/forms'))
-    ) {
-      destinationType = 'google_form';
-    } else if (
-      isHostMatchingDomain(hostname, 'forms.office.com') ||
-      isHostMatchingDomain(hostname, 'forms.microsoft.com') ||
-      isHostMatchingDomain(hostname, 'typeform.com') ||
-      hostname.startsWith('forms.zoho')
-    ) {
-      destinationType = 'external_form';
-    } else if (
-      isHostMatchingDomain(hostname, 'linkedin.com') ||
-      isHostMatchingDomain(hostname, 'lnkd.in')
-    ) {
-      destinationType = 'linkedin';
-    } else if (SUPPORTED_ATS_DOMAINS.some((d) => isHostMatchingDomain(hostname, d))) {
-      destinationType = 'ats_portal';
-    }
-
-    return {
-      actionChannel: 'external_link',
-      destinationType,
-      redirectUrl: parsed.href,
-    };
-  }
-
-  const recruiterEmail = String(job.recruiterEmail || '').trim();
-  if (recruiterEmail && EMAIL_REGEX.test(recruiterEmail)) {
     const useGmail = requestedActionChannel === 'email_gmail';
+    const mailSubject = encodeURIComponent(
+      `Application for ${job.title || 'CA Vacancy'} - ${job.companyName || 'Hiring Firm'}`
+    );
     return {
       actionChannel: useGmail ? 'email_gmail' : 'email_mailto',
       destinationType: useGmail ? 'gmail_web' : 'recruiter_email',
       redirectUrl: useGmail
-        ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recruiterEmail)}`
-        : `mailto:${recruiterEmail}`,
+        ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(selectedEmail)}&su=${mailSubject}`
+        : `mailto:${selectedEmail}?subject=${mailSubject}`,
     };
   }
 
-  if (job.applicationMethod === 'internal' || !job.applicationMethod) {
+  // External direct destination (Google Form, ATS Portal, Official Career Page)
+  const urlOptions = state.options.filter((o) => o.type !== 'email');
+  let targetUrl = state.primaryUrl;
+
+  if (candidateDest) {
+    const matched = urlOptions.find(
+      (o) => o.value.toLowerCase() === candidateDest.toLowerCase()
+    );
+    if (matched) {
+      targetUrl = matched.value;
+    } else {
+      const ev = evaluateApplicationDestination(candidateDest, job.companyName || '');
+      if (!ev.isAllowed || !ev.isSupported) {
+        return { error: ev.reason };
+      }
+      // Verify requested destination actually belongs to this job's allowed external channels
+      const belongsToJob = urlOptions.some((o) => o.value === ev.fullUrl);
+      if (!belongsToJob) {
+        return { error: 'Requested application URL does not belong to this vacancy.' };
+      }
+      targetUrl = ev.fullUrl;
+    }
+  }
+
+  if (targetUrl) {
+    const ev = evaluateApplicationDestination(targetUrl, job.companyName || '');
+    if (!ev.isAllowed || !ev.isSupported) {
+      return { error: ev.reason };
+    }
+    return {
+      actionChannel: 'external_link',
+      destinationType: ev.destinationType || 'official_website',
+      redirectUrl: ev.fullUrl,
+    };
+  }
+
+  if (state.effectiveMethod === 'internal') {
     return {
       error: 'Internal applications should be submitted directly through the CA Dwar application form.',
       isInternal: true,
     };
   }
 
-  return { error: 'No valid application destination is configured for this vacancy.' };
+  return {
+    error:
+      state.unavailableReason ||
+      'Direct employer application details are unavailable for this vacancy and it is flagged for verification.',
+    needsManualVerification: true,
+  };
 }
 
 function buildSafeClickResponse(clickDoc, job) {
@@ -183,6 +116,9 @@ export async function trackApplyClick(req, res, next) {
     const { id: jobId } = req.params;
     const rawKey = String(req.body?.idempotencyKey || '').trim();
     const requestedChannel = String(req.body?.actionChannel || 'external_link').trim();
+    const requestedDestination = String(
+      req.body?.destinationUrl || req.body?.selectedUrl || req.body?.selectedEmail || ''
+    ).trim();
 
     if (!mongoose.Types.ObjectId.isValid(jobId)) {
       return res.status(400).json({ success: false, message: 'Invalid vacancy ID.' });
@@ -214,7 +150,7 @@ export async function trackApplyClick(req, res, next) {
       });
     }
 
-    const resolvedDest = classifyStoredDestination(job, requestedChannel);
+    const resolvedDest = classifyStoredDestination(job, requestedChannel, requestedDestination);
     if (resolvedDest.error) {
       return res.status(400).json({
         success: false,
