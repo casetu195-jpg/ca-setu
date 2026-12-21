@@ -25,7 +25,8 @@ export default function EmployerPostJob() {
 
   const isAdmin = user?.role === 'admin';
   const defaultCompany =
-    companies.find((c) => c.id === user?.companyId) || (!isAdmin ? companies[0] : null);
+    companies.find((c) => c.id === user?.companyId || c._id === user?.companyId || c.userId === user?.id) ||
+    (!isAdmin && user?.companyName ? { id: user?.companyId || '', name: user.companyName } : null);
 
   const [customDomain, setCustomDomain] = useState('');
 

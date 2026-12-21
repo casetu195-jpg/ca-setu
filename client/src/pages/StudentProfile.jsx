@@ -1,31 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { initialCities } from '../services/mockData';
-import { User, FileText, CheckCircle2, Save, Award } from 'lucide-react';
+import { User, FileText, CheckCircle2, AlertCircle, Save, Award } from 'lucide-react';
 
-export default function StudentProfile() {
-  const { user, updateStudentProfile } = useAuth();
-
-  const [formData, setFormData] = useState({
-    name: user?.name || 'Aman Sharma',
-    email: user?.email || 'aman.sharma@casetu.com',
-    phone: user?.phone || '+91 98201 12345',
-    caStage: user?.caStage || 'Final',
+function buildFormStateFromUser(user) {
+  return {
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    caStage: user?.caStage || 'Inter',
     groupsCleared: user?.groupsCleared || 'Both Groups',
     attemptsCount: user?.attemptsCount || 1,
     city: user?.city || 'Mumbai',
     preferredWorkMode: user?.preferredWorkMode || 'Hybrid',
-    preferredCities: user?.preferredCities || ['Mumbai', 'Pune'],
-    preferredDomains: user?.preferredDomains || ['Private Equity', 'Investment Banking', 'Statutory Audit'],
-    linkedin: user?.linkedin || 'https://linkedin.com/in/amansharma-ca',
-    bio:
-      user?.bio ||
-      'Cleared CA Intermediate in 1st attempt. Completed 18 months of statutory audit articleship at BDO India. Currently seeking high-impact Industrial Training in Growth Private Equity or Investment Banking.',
-    skills: user?.skills || ['Financial Modeling', 'Ind AS', 'Advanced Excel', 'Valuation (DCF)', 'Tally Prime'],
-  });
+    preferredCities: Array.isArray(user?.preferredCities) ? user.preferredCities : [],
+    preferredDomains: Array.isArray(user?.preferredDomains) ? user.preferredDomains : [],
+    linkedin: user?.linkedin || '',
+    bio: user?.bio || '',
+    skills: Array.isArray(user?.skills) ? user.skills : [],
+  };
+}
 
+export default function StudentProfile() {
+  const { user, updateStudentProfile } = useAuth();
+
+  const [formData, setFormData] = useState(() => buildFormStateFromUser(user));
   const [newSkill, setNewSkill] = useState('');
+  const [saving, setSaving] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+
+  // Re-sync form fields whenever authenticated user identity or server profile refreshes
+  useEffect(() => {
+    setFormData(buildFormStateFromUser(user));
+  }, [
+    user?.id,
+    user?.name,
+    user?.email,
+    user?.phone,
+    user?.caStage,
+    user?.groupsCleared,
+    user?.attemptsCount,
+    user?.city,
+    user?.preferredWorkMode,
+    user?.linkedin,
+    user?.bio,
+  ]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -47,11 +67,34 @@ export default function StudentProfile() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    updateStudentProfile(formData);
-    setSuccessMsg('CA Student Profile updated successfully!');
-    setTimeout(() => setSuccessMsg(''), 3000);
+    setSaving(true);
+    setSuccessMsg('');
+    setErrorMsg('');
+
+    const res = await updateStudentProfile({
+      name: formData.name,
+      phone: formData.phone,
+      caStage: formData.caStage,
+      groupsCleared: formData.groupsCleared,
+      attemptsCount: Number(formData.attemptsCount) || 1,
+      city: formData.city,
+      preferredWorkMode: formData.preferredWorkMode,
+      preferredCities: formData.preferredCities,
+      preferredDomains: formData.preferredDomains,
+      linkedin: formData.linkedin,
+      bio: formData.bio,
+      skills: formData.skills,
+    });
+
+    setSaving(false);
+    if (res?.success) {
+      setSuccessMsg('CA Student Profile updated successfully!');
+      setTimeout(() => setSuccessMsg(''), 3000);
+    } else {
+      setErrorMsg(res?.message || 'Unable to save profile changes. Please try again.');
+    }
   };
 
   return (
@@ -63,7 +106,7 @@ export default function StudentProfile() {
             <span>Profile Management</span>
           </div>
           <h1 className="text-2xl font-extrabold text-[#102A43]">
-            My CA Profile & Career Record
+            My CA Profile &amp; Career Record
           </h1>
           <p className="text-sm text-slate-600">
             Keep your ICAI stage, groups cleared, and career preferences up-to-date.
@@ -78,12 +121,19 @@ export default function StudentProfile() {
         )}
       </div>
 
+      {errorMsg && (
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 rounded-xl text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Card 1: Basic Info */}
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
             <User className="w-4 h-4 text-[#176B87]" />
-            Personal & Contact Information
+            Personal &amp; Contact Information
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -94,8 +144,10 @@ export default function StudentProfile() {
               <input
                 type="text"
                 name="name"
+                required
                 value={formData.name}
                 onChange={handleChange}
+                placeholder="Enter your full name"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
@@ -114,15 +166,21 @@ export default function StudentProfile() {
 
             <div>
               <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Phone Number
+                Mobile Number
               </label>
               <input
-                type="text"
+                type="tel"
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
+                placeholder="Not provided (optional)"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
+              {!formData.phone && (
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Status: Not provided
+                </p>
+              )}
             </div>
 
             <div>
@@ -143,16 +201,13 @@ export default function StudentProfile() {
           </div>
         </div>
 
-        {/* Card 2: CA Academic Record (Crucial for CA Dwar) */}
+        {/* Card 2: CA Academic Record */}
         <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-2xs space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-bold text-[#102A43] flex items-center gap-2">
               <Award className="w-4 h-4 text-[#176B87]" />
-              ICAI Academic & Articleship Credentials
+              ICAI Academic &amp; Articleship Credentials
             </h2>
-            <span className="text-[11px] font-bold text-[#16805C] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-              Verified Fields
-            </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
@@ -216,6 +271,20 @@ export default function StudentProfile() {
           <div className="space-y-4 text-xs">
             <div>
               <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
+                LinkedIn Profile URL (Optional)
+              </label>
+              <input
+                type="url"
+                name="linkedin"
+                value={formData.linkedin}
+                onChange={handleChange}
+                placeholder="https://www.linkedin.com/in/your-profile"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold text-slate-700 uppercase tracking-wider mb-1">
                 Professional Bio / Pitch
               </label>
               <textarea
@@ -223,14 +292,14 @@ export default function StudentProfile() {
                 rows={3}
                 value={formData.bio}
                 onChange={handleChange}
+                placeholder="Briefly describe your academic background, articleship exposure, and target domains..."
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-[#176B87] focus:outline-hidden"
               />
             </div>
 
-            {/* Skills Tags */}
             <div>
               <label className="block font-bold text-slate-700 uppercase tracking-wider mb-2">
-                Technical Skills (Tools & Software)
+                Technical Skills (Tools &amp; Software)
               </label>
               <div className="flex flex-wrap gap-2 mb-3">
                 {formData.skills.map((skill) => (
@@ -255,7 +324,7 @@ export default function StudentProfile() {
                   type="text"
                   value={newSkill}
                   onChange={(e) => setNewSkill(e.target.value)}
-                  placeholder="e.g. SAP FICO, PowerBI, Zoho"
+                  placeholder="e.g. SAP FICO, PowerBI, Tally Prime"
                   className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-hidden"
                 />
                 <button
@@ -274,10 +343,11 @@ export default function StudentProfile() {
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-6 py-3 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2"
+            disabled={saving}
+            className="px-6 py-3 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-60 cursor-pointer"
           >
             <Save className="w-4 h-4" />
-            <span>Save Profile Changes</span>
+            <span>{saving ? 'Saving...' : 'Save Profile Changes'}</span>
           </button>
         </div>
       </form>

@@ -3,6 +3,14 @@ import { authAPI } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function cleanupLegacySharedCaches() {
+  try {
+    localStorage.removeItem('ca_setu_saved_jobs');
+    localStorage.removeItem('ca_setu_applications');
+    localStorage.removeItem('ca_setu_users_db');
+  } catch {}
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
@@ -17,6 +25,8 @@ export function AuthProvider({ children }) {
 
   // Verify session on mount with backend if token exists
   useEffect(() => {
+    cleanupLegacySharedCaches();
+
     const token = localStorage.getItem('ca_setu_token');
     if (token) {
       authAPI
@@ -27,14 +37,27 @@ export function AuthProvider({ children }) {
             localStorage.setItem('ca_setu_user', JSON.stringify(res.data.user));
           }
         })
-        .catch(() => {
-          // If token expired on server, clear
-          // But retain user if server is unreachable
+        .catch((err) => {
+          const status = err?.response?.status;
+          if (status === 401 || status === 403 || status === 404) {
+            localStorage.removeItem('ca_setu_token');
+            localStorage.removeItem('ca_setu_user');
+            setUser(null);
+          }
         })
         .finally(() => setLoading(false));
     } else {
       setLoading(false);
     }
+  }, []);
+
+  // Listen for session expiration emitted by Axios interceptor
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+    };
+    window.addEventListener('cadwar:session-expired', handleSessionExpired);
+    return () => window.removeEventListener('cadwar:session-expired', handleSessionExpired);
   }, []);
 
   const login = async (email, password) => {
@@ -43,34 +66,24 @@ export function AuthProvider({ children }) {
     try {
       const res = await authAPI.login(normalizedEmail, password);
       if (res.data?.success && res.data?.token) {
+        cleanupLegacySharedCaches();
         const { token, user: userData } = res.data;
         localStorage.setItem('ca_setu_token', token);
         localStorage.setItem('ca_setu_user', JSON.stringify(userData));
         setUser(userData);
         return { success: true, user: userData };
       }
-    } catch (apiError) {
-      // If server error response received from API
-      if (apiError.response?.data?.message) {
-        return {
-          success: false,
-          message: apiError.response.data.message,
-        };
-      }
-      
-      // Graceful offline fallback during transition/seeding
-      const savedUsersDb = JSON.parse(localStorage.getItem('ca_setu_users_db') || '[]');
-      const matched = savedUsersDb.find((u) => u.email.toLowerCase() === normalizedEmail);
-      if (matched && matched.password === password) {
-        localStorage.setItem('ca_setu_token', 'offline-token-' + matched.id);
-        localStorage.setItem('ca_setu_user', JSON.stringify(matched));
-        setUser(matched);
-        return { success: true, user: matched };
-      }
-
       return {
         success: false,
-        message: apiError.message || 'Unable to connect to authentication server.',
+        message: res.data?.message || 'Unable to sign in. Please try again.',
+      };
+    } catch (apiError) {
+      return {
+        success: false,
+        message:
+          apiError.response?.data?.message ||
+          apiError.message ||
+          'Unable to connect to authentication server.',
       };
     }
   };
@@ -88,7 +101,6 @@ export function AuthProvider({ children }) {
   }) => {
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Guard: Prevent admin registration on client
     if (role === 'admin') {
       return { success: false, message: 'Admin accounts cannot be registered publicly.' };
     }
@@ -106,7 +118,7 @@ export function AuthProvider({ children }) {
         email: normalizedEmail,
         password,
         role: role || 'student',
-        phone,
+        phone: phone ? phone.trim() : '',
         companyName,
         frn,
         privacyAccepted: true,
@@ -114,42 +126,25 @@ export function AuthProvider({ children }) {
       });
 
       if (res.data?.success && res.data?.token) {
+        cleanupLegacySharedCaches();
         const { token, user: userData } = res.data;
         localStorage.setItem('ca_setu_token', token);
         localStorage.setItem('ca_setu_user', JSON.stringify(userData));
         setUser(userData);
         return { success: true, user: userData };
       }
-    } catch (apiError) {
-      if (apiError.response?.data?.message) {
-        return {
-          success: false,
-          message: apiError.response.data.message,
-        };
-      }
-
-      // Offline fallback
-      const newUser = {
-        id: 'usr-' + Date.now(),
-        name,
-        email: normalizedEmail,
-        password, // saved only in offline fallback
-        role: role || 'student',
-        phone: phone || '',
-        caStage: role === 'student' ? 'Inter' : undefined,
-        groupsCleared: role === 'student' ? 'Both Groups' : undefined,
-        companyName: role === 'employer' ? companyName : undefined,
-        privacyConsent: { accepted: true, version: '1.0', consentedAt: new Date().toISOString() },
-        termsConsent: { accepted: true, version: '1.0', consentedAt: new Date().toISOString() },
+      return {
+        success: false,
+        message: res.data?.message || 'Registration could not be completed.',
       };
-
-      const savedUsersDb = JSON.parse(localStorage.getItem('ca_setu_users_db') || '[]');
-      savedUsersDb.push(newUser);
-      localStorage.setItem('ca_setu_users_db', JSON.stringify(savedUsersDb));
-      localStorage.setItem('ca_setu_token', 'offline-token-' + newUser.id);
-      localStorage.setItem('ca_setu_user', JSON.stringify(newUser));
-      setUser(newUser);
-      return { success: true, user: newUser };
+    } catch (apiError) {
+      return {
+        success: false,
+        message:
+          apiError.response?.data?.message ||
+          apiError.message ||
+          'Unable to complete registration. Please check your connection and try again.',
+      };
     }
   };
 
@@ -157,6 +152,7 @@ export function AuthProvider({ children }) {
     try {
       const res = await authAPI.googleAuth(credential);
       if (res.data?.success && res.data?.token) {
+        cleanupLegacySharedCaches();
         const { token, user: userData, isNewUser } = res.data;
         localStorage.setItem('ca_setu_token', token);
         localStorage.setItem('ca_setu_user', JSON.stringify(userData));
@@ -192,15 +188,10 @@ export function AuthProvider({ children }) {
       }
       return { success: false, message: res.data?.message || 'Failed to save consent.' };
     } catch (err) {
-      // Local fallback state update
-      const updatedUser = {
-        ...user,
-        privacyConsent: { accepted: !!privacyAccepted, version: '1.0', consentedAt: new Date().toISOString() },
-        termsConsent: { accepted: !!termsAccepted, version: '1.0', consentedAt: new Date().toISOString() },
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Failed to save consent. Please try again.',
       };
-      setUser(updatedUser);
-      localStorage.setItem('ca_setu_user', JSON.stringify(updatedUser));
-      return { success: true, user: updatedUser };
     }
   };
 
@@ -208,14 +199,25 @@ export function AuthProvider({ children }) {
     setUser(null);
     localStorage.removeItem('ca_setu_token');
     localStorage.removeItem('ca_setu_user');
+    cleanupLegacySharedCaches();
   };
 
-  const updateStudentProfile = (profileData) => {
-    if (!user) return;
-    const updated = { ...user, ...profileData };
-    setUser(updated);
-    localStorage.setItem('ca_setu_user', JSON.stringify(updated));
-    return { success: true, user: updated };
+  const updateStudentProfile = async (profileData) => {
+    if (!user) return { success: false, message: 'Authentication required.' };
+    try {
+      const res = await authAPI.updateProfile(profileData);
+      if (res.data?.success && res.data?.user) {
+        setUser(res.data.user);
+        localStorage.setItem('ca_setu_user', JSON.stringify(res.data.user));
+        return { success: true, user: res.data.user };
+      }
+      return { success: false, message: res.data?.message || 'Failed to update profile.' };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || err.message || 'Unable to save profile changes.',
+      };
+    }
   };
 
   const hasAcceptedPrivacy = user?.privacyConsent?.accepted === true;

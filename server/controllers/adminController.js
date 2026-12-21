@@ -41,6 +41,9 @@ export async function getAdminStats(req, res, next) {
 export async function verifyCompany(req, res, next) {
   try {
     const { isVerified } = req.body;
+    if (typeof isVerified !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'isVerified must be a boolean' });
+    }
     const company = await Company.findByIdAndUpdate(
       req.params.id,
       {
@@ -73,10 +76,14 @@ export async function verifyCompany(req, res, next) {
 export async function moderateJob(req, res, next) {
   try {
     const { status } = req.body; // 'Published' or 'Rejected'
+    const allowedStatuses = ['Draft', 'Pending Review', 'Published', 'Paused', 'Closed', 'Rejected'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid moderation status value.' });
+    }
     const job = await Job.findByIdAndUpdate(
       req.params.id,
       { status },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!job) {

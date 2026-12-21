@@ -71,6 +71,12 @@ const userSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    savedJobs: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Job',
+      },
+    ],
     isActive: {
       type: Boolean,
       default: true,

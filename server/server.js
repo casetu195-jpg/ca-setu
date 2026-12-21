@@ -74,10 +74,6 @@ const healthHandler = (req, res) => {
     status: 'ok',
     message: 'CA Dwar API Gateway Operational',
     database: isDbConnected ? 'connected' : 'disconnected',
-    databaseHost: isDbConnected ? mongoose.connection.host : null,
-    databaseState: isDbConnected
-      ? 'MongoDB Atlas Connected'
-      : 'Running with fallback persistence (Provide MONGO_URI in Vercel to connect Atlas)',
     environment: process.env.NODE_ENV || 'production',
     serverless: !!process.env.VERCEL,
     timestamp: new Date().toISOString(),

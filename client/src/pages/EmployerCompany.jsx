@@ -10,13 +10,8 @@ export default function EmployerCompany() {
   const { user } = useAuth();
   const { companies } = useJobs();
 
-  // If Admin accesses, redirect to dedicated Admin Dashboard
-  if (user?.role === 'admin') {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
-
   const company =
-    companies.find((c) => c.id === user?.companyId) || null;
+    companies.find((c) => c.id === user?.companyId || c._id === user?.companyId || c.userId === user?.id) || null;
 
   const [formData, setFormData] = useState({
     name: company?.name || user?.companyName || '',
@@ -30,6 +25,11 @@ export default function EmployerCompany() {
 
   const [docUploaded, setDocUploaded] = useState(true);
   const [msg, setMsg] = useState('');
+
+  // If Admin accesses, redirect to dedicated Admin Dashboard
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -58,7 +58,7 @@ export default function EmployerCompany() {
           </p>
         </div>
 
-        {company.isVerified ? (
+        {company?.isVerified ? (
           <VerifiedBadge size="md" />
         ) : (
           <span className="px-3 py-1 bg-amber-50 text-amber-700 text-xs font-bold rounded-full border border-amber-200">

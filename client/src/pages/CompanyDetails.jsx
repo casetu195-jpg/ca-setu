@@ -29,7 +29,10 @@ export default function CompanyDetails() {
     );
   }
 
-  const companyJobs = jobs.filter((j) => j.companyId === company.id && j.status === 'Published');
+  const companyJobs = jobs.filter((j) => {
+    const jCompId = j.companyId?._id || j.companyId?.id || j.companyId;
+    return (jCompId === company.id || jCompId === company._id) && j.status === 'Published';
+  });
 
   const seoTitle = `${company.name} — CA Vacancies & Firm Profile | CA Dwar`;
   const seoDescription = company.description

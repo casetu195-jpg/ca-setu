@@ -1,17 +1,40 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import {
   initialJobs,
   initialCompanies,
   initialCategories,
   initialCities,
   initialDomains,
-  initialApplications,
 } from '../services/mockData';
-import { jobsAPI, applicationsAPI, adminAPI } from '../services/api';
+import { jobsAPI, applicationsAPI, adminAPI, authAPI } from '../services/api';
+import { useAuth } from './AuthContext';
 
 const JobContext = createContext(null);
 
+function getScopedSavedJobsKey(userId) {
+  return userId ? `cadwar_saved_jobs_${userId}` : null;
+}
+
+function readUserScopedSavedJobs(user) {
+  if (!user?.id) return [];
+  if (Array.isArray(user.savedJobs)) {
+    return Array.from(new Set(user.savedJobs.map((id) => String(id)).filter(Boolean)));
+  }
+  try {
+    const key = getScopedSavedJobsKey(user.id);
+    const raw = key ? localStorage.getItem(key) : null;
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? Array.from(new Set(parsed.map(String).filter(Boolean))) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function JobProvider({ children }) {
+  const { user, isAuthenticated } = useAuth();
+  const currentUserId = user?.id ? String(user.id) : null;
+
   const [jobs, setJobs] = useState(() => {
     try {
       const saved = localStorage.getItem('ca_setu_jobs');
@@ -30,25 +53,14 @@ export function JobProvider({ children }) {
     }
   });
 
-  const [applications, setApplications] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ca_setu_applications');
-      return saved ? JSON.parse(saved) : initialApplications;
-    } catch {
-      return initialApplications;
-    }
-  });
+  // Never initialize user applications from hardcoded Aman Sharma mock data
+  const [applications, setApplications] = useState([]);
 
-  const [savedJobIds, setSavedJobIds] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ca_setu_saved_jobs');
-      return saved ? JSON.parse(saved) : ['job-1', 'job-3'];
-    } catch {
-      return ['job-1', 'job-3'];
-    }
-  });
+  // Initialize strictly from authenticated user's persisted bookmarks (never pre-populate defaults)
+  const [rawSavedJobIds, setRawSavedJobIds] = useState(() =>
+    user?.id ? readUserScopedSavedJobs(user) : []
+  );
 
-  // Dynamic live statistics from MongoDB Atlas
   const [categoryStats, setCategoryStats] = useState({
     articleship: { activeOpenings: 0, applicationsSubmitted: 0 },
     'industrial-training': { activeOpenings: 0, applicationsSubmitted: 0 },
@@ -57,7 +69,7 @@ export function JobProvider({ children }) {
   const [categoryStatsLoading, setCategoryStatsLoading] = useState(true);
   const [jobsLoading, setJobsLoading] = useState(true);
 
-  const refreshCategoryStats = async () => {
+  const refreshCategoryStats = useCallback(async () => {
     try {
       const res = await jobsAPI.getCategoryStats();
       if (res.data?.success && res.data.stats) {
@@ -65,35 +77,34 @@ export function JobProvider({ children }) {
         return res.data.stats;
       }
     } catch {
-      // Fallback: Calculate from current jobs and applications in state
       const now = new Date();
       const fallback = {
         articleship: {
           activeOpenings: jobs.filter(
-            (j) => j.category === 'articleship' && j.status === 'Published' && (!j.expiresAt || new Date(j.expiresAt) > now)
+            (j) =>
+              j.category === 'articleship' &&
+              j.status === 'Published' &&
+              (!j.expiresAt || new Date(j.expiresAt) > now)
           ).length,
-          applicationsSubmitted: applications.filter((a) => {
-            const j = jobs.find((job) => job.id === a.jobId || job._id === a.jobId);
-            return j?.category === 'articleship';
-          }).length,
+          applicationsSubmitted: 0,
         },
         'industrial-training': {
           activeOpenings: jobs.filter(
-            (j) => j.category === 'industrial-training' && j.status === 'Published' && (!j.expiresAt || new Date(j.expiresAt) > now)
+            (j) =>
+              j.category === 'industrial-training' &&
+              j.status === 'Published' &&
+              (!j.expiresAt || new Date(j.expiresAt) > now)
           ).length,
-          applicationsSubmitted: applications.filter((a) => {
-            const j = jobs.find((job) => job.id === a.jobId || job._id === a.jobId);
-            return j?.category === 'industrial-training';
-          }).length,
+          applicationsSubmitted: 0,
         },
         'ca-jobs': {
           activeOpenings: jobs.filter(
-            (j) => j.category === 'ca-jobs' && j.status === 'Published' && (!j.expiresAt || new Date(j.expiresAt) > now)
+            (j) =>
+              j.category === 'ca-jobs' &&
+              j.status === 'Published' &&
+              (!j.expiresAt || new Date(j.expiresAt) > now)
           ).length,
-          applicationsSubmitted: applications.filter((a) => {
-            const j = jobs.find((job) => job.id === a.jobId || job._id === a.jobId);
-            return j?.category === 'ca-jobs';
-          }).length,
+          applicationsSubmitted: 0,
         },
       };
       setCategoryStats(fallback);
@@ -101,54 +112,30 @@ export function JobProvider({ children }) {
     } finally {
       setCategoryStatsLoading(false);
     }
-  };
+  }, [jobs]);
 
-  // Fetch latest data from backend API on initial mount
-  useEffect(() => {
-    jobsAPI
-      .getJobs()
-      .then((res) => {
-        if (res.data?.success && res.data.jobs && res.data.jobs.length > 0) {
-          // Normalize _id to id if coming from MongoDB
-          const normalized = res.data.jobs.map((j) => ({
-            ...j,
-            id: j._id || j.id,
-            companyId: j.companyId?._id || j.companyId?.id || j.companyId,
-          }));
-          setJobs(normalized);
-        }
-      })
-      .catch(() => {
-        // Fallback to local / cached dataset
-      })
-      .finally(() => {
-        setJobsLoading(false);
-      });
-
-    // Role-aware application fetching
-    refreshApplications();
-
-    // Fetch initial live statistics from MongoDB Atlas
-    refreshCategoryStats();
-  }, []);
-
-  const refreshApplications = async () => {
+  const refreshApplications = useCallback(async () => {
+    if (!currentUserId || !user?.role) {
+      setApplications([]);
+      return;
+    }
     try {
       const token = localStorage.getItem('ca_setu_token');
-      const storedUser = localStorage.getItem('ca_setu_user');
-      if (!token || !storedUser) return;
-      const currentUser = JSON.parse(storedUser);
+      if (!token) {
+        setApplications([]);
+        return;
+      }
 
       let res = null;
-      if (currentUser.role === 'admin') {
+      if (user.role === 'admin') {
         res = await applicationsAPI.getAllApplications();
-      } else if (currentUser.role === 'employer') {
+      } else if (user.role === 'employer') {
         res = await applicationsAPI.getEmployerApplications();
-      } else if (currentUser.role === 'student') {
+      } else if (user.role === 'student') {
         res = await applicationsAPI.getMyApplications();
       }
 
-      if (res?.data?.success && res.data.applications) {
+      if (res?.data?.success && Array.isArray(res.data.applications)) {
         const normalized = res.data.applications.map((a) => ({
           ...a,
           id: a._id || a.id,
@@ -157,10 +144,101 @@ export function JobProvider({ children }) {
         }));
         setApplications(normalized);
       }
-    } catch {}
-  };
+    } catch {
+      // Keep current array empty rather than leaking another user's cached records
+    }
+  }, [currentUserId, user?.role]);
 
-  // Sync state to local storage safely
+  // Fetch public live jobs and category stats on initial mount
+  useEffect(() => {
+    // Purge legacy polluted global keys so existing browsers recover cleanly
+    try {
+      localStorage.removeItem('ca_setu_saved_jobs');
+      localStorage.removeItem('ca_setu_applications');
+    } catch {}
+
+    jobsAPI
+      .getJobs()
+      .then((res) => {
+        if (res.data?.success && res.data.jobs && res.data.jobs.length > 0) {
+          const normalized = res.data.jobs.map((j) => ({
+            ...j,
+            id: j._id || j.id,
+            companyId: j.companyId?._id || j.companyId?.id || j.companyId,
+            companyObj: j.companyId && typeof j.companyId === 'object' ? j.companyId : null,
+          }));
+          setJobs(normalized);
+
+          // Merge populated companies from live database so employer/company pages resolve real entities
+          const liveCompanyMap = new Map();
+          normalized.forEach((j) => {
+            if (j.companyObj && (j.companyObj._id || j.companyObj.id)) {
+              const cid = String(j.companyObj._id || j.companyObj.id);
+              if (!liveCompanyMap.has(cid)) {
+                liveCompanyMap.set(cid, { ...j.companyObj, id: cid });
+              }
+            }
+          });
+          if (liveCompanyMap.size > 0) {
+            setCompanies((prev) => {
+              const merged = new Map(prev.map((c) => [String(c.id || c._id), c]));
+              for (const [cid, comp] of liveCompanyMap.entries()) {
+                merged.set(cid, comp);
+              }
+              return Array.from(merged.values());
+            });
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        setJobsLoading(false);
+      });
+
+    refreshCategoryStats();
+  }, []);
+
+  // Re-sync user-scoped bookmarks and applications whenever authenticated user changes or logs out
+  useEffect(() => {
+    if (!isAuthenticated || !currentUserId) {
+      setRawSavedJobIds([]);
+      setApplications([]);
+      return;
+    }
+
+    // Immediately switch to current user's known bookmarks & clear stale other-user apps
+    setApplications([]);
+    setRawSavedJobIds(readUserScopedSavedJobs(user));
+
+    refreshApplications();
+
+    authAPI
+      .getSavedJobs()
+      .then((res) => {
+        if (res.data?.success && Array.isArray(res.data.savedJobs)) {
+          const serverIds = Array.from(
+            new Set(res.data.savedJobs.map((id) => String(id)).filter(Boolean))
+          );
+          setRawSavedJobIds(serverIds);
+          try {
+            const key = getScopedSavedJobsKey(currentUserId);
+            if (key) localStorage.setItem(key, JSON.stringify(serverIds));
+          } catch {}
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated, currentUserId, user?.savedJobs, refreshApplications]);
+
+  // Persist user-scoped bookmarks when authenticated
+  useEffect(() => {
+    if (!currentUserId) return;
+    try {
+      const key = getScopedSavedJobsKey(currentUserId);
+      if (key) localStorage.setItem(key, JSON.stringify(rawSavedJobIds));
+    } catch {}
+  }, [currentUserId, rawSavedJobIds]);
+
+  // Persist jobs cache
   useEffect(() => {
     try {
       localStorage.setItem('ca_setu_jobs', JSON.stringify(jobs));
@@ -173,37 +251,71 @@ export function JobProvider({ children }) {
     } catch {}
   }, [companies]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('ca_setu_applications', JSON.stringify(applications));
-    } catch {}
-  }, [applications]);
+  // Compute valid, active, non-expired saved jobs so bookmark count and list ALWAYS agree
+  const savedJobs = useMemo(() => {
+    if (rawSavedJobIds.length === 0) return [];
+    const savedSet = new Set(rawSavedJobIds.map(String));
+    const now = new Date();
+    const seen = new Set();
+    const valid = [];
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('ca_setu_saved_jobs', JSON.stringify(savedJobIds));
-    } catch {}
-  }, [savedJobIds]);
+    for (const j of jobs) {
+      const jid = String(j.id || j._id || '');
+      if (!jid || seen.has(jid) || !savedSet.has(jid)) continue;
+      if (j.status !== 'Published') continue;
+      if (j.expiresAt && new Date(j.expiresAt) <= now) continue;
+      seen.add(jid);
+      valid.push(j);
+    }
 
-  // Save / Bookmark helpers
-  const toggleSaveJob = (jobId) => {
-    setSavedJobIds((prev) =>
-      prev.includes(jobId) ? prev.filter((id) => id !== jobId) : [...prev, jobId]
-    );
+    return valid;
+  }, [jobs, rawSavedJobIds]);
+
+  const savedJobIds = useMemo(
+    () => savedJobs.map((j) => String(j.id || j._id)),
+    [savedJobs]
+  );
+
+  // Toggle bookmark strictly per authenticated user (guest toggling stays ephemeral in memory only)
+  const toggleSaveJob = async (jobId) => {
+    const idStr = String(jobId || '');
+    if (!idStr) return;
+
+    const currentlySaved = rawSavedJobIds.includes(idStr);
+    const optimisticNext = currentlySaved
+      ? rawSavedJobIds.filter((id) => id !== idStr)
+      : [...new Set([...rawSavedJobIds, idStr])];
+
+    setRawSavedJobIds(optimisticNext);
+
+    if (isAuthenticated && currentUserId) {
+      try {
+        const res = await authAPI.toggleSavedJob(idStr);
+        if (res.data?.success && Array.isArray(res.data.savedJobs)) {
+          const authoritativeIds = Array.from(
+            new Set(res.data.savedJobs.map(String).filter(Boolean))
+          );
+          setRawSavedJobIds(authoritativeIds);
+        }
+      } catch {
+        // Revert optimistic update if backend rejected bookmark toggle
+        setRawSavedJobIds(rawSavedJobIds);
+      }
+    }
   };
 
-  const isJobSaved = (jobId) => savedJobIds.includes(jobId);
+  const isJobSaved = (jobId) => savedJobIds.includes(String(jobId || ''));
 
   // Apply to Job (Internal application to MongoDB Atlas)
   const applyToJob = async ({ jobId, student, coverNote }) => {
-    const job = jobs.find((j) => j.id === jobId || j._id === jobId);
+    const job = jobs.find((j) => String(j.id || j._id) === String(jobId));
     if (!job) throw new Error('Job not found');
 
-    // Duplicate Check
     const alreadyApplied = applications.some(
       (a) =>
-        (a.jobId === jobId || a.jobId?._id === jobId || a.jobId?.id === jobId) &&
-        (a.studentId === student.id || a.studentId?._id === student.id || (student.email && a.studentEmail === student.email))
+        String(a.jobId?._id || a.jobId?.id || a.jobId) === String(jobId) &&
+        (String(a.studentId?._id || a.studentId) === String(student.id) ||
+          (student.email && a.studentEmail === student.email))
     );
     if (alreadyApplied) {
       return { success: false, message: 'You have already submitted an application for this vacancy.' };
@@ -218,7 +330,11 @@ export function JobProvider({ children }) {
         };
         setApplications((prev) => [app, ...prev]);
         setJobs((prev) =>
-          prev.map((j) => (j.id === jobId || j._id === jobId ? { ...j, applicantCount: (j.applicantCount || 0) + 1 } : j))
+          prev.map((j) =>
+            String(j.id || j._id) === String(jobId)
+              ? { ...j, applicantCount: (j.applicantCount || 0) + 1 }
+              : j
+          )
         );
         refreshCategoryStats();
         refreshApplications();
@@ -235,8 +351,12 @@ export function JobProvider({ children }) {
   };
 
   const hasApplied = (jobId, studentId, studentEmail) => {
+    if (!studentId && !studentEmail) return false;
     return applications.some(
-      (a) => a.jobId === jobId && (a.studentId === studentId || (studentEmail && a.studentEmail === studentEmail))
+      (a) =>
+        String(a.jobId?._id || a.jobId?.id || a.jobId) === String(jobId) &&
+        (String(a.studentId?._id || a.studentId) === String(studentId) ||
+          (studentEmail && a.studentEmail === studentEmail))
     );
   };
 
@@ -264,12 +384,11 @@ export function JobProvider({ children }) {
     }
   };
 
-  // Update Job Status
   const updateJobStatus = async (jobId, newStatus) => {
     try {
       await jobsAPI.updateJob(jobId, { status: newStatus });
       setJobs((prev) =>
-        prev.map((j) => (j.id === jobId || j._id === jobId ? { ...j, status: newStatus } : j))
+        prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, status: newStatus } : j))
       );
       refreshCategoryStats();
     } catch (err) {
@@ -277,11 +396,10 @@ export function JobProvider({ children }) {
     }
   };
 
-  // Delete Job
   const deleteJob = async (jobId) => {
     try {
       await jobsAPI.deleteJob(jobId);
-      setJobs((prev) => prev.filter((j) => j.id !== jobId && j._id !== jobId));
+      setJobs((prev) => prev.filter((j) => String(j.id || j._id) !== String(jobId)));
       refreshCategoryStats();
     } catch (apiErr) {
       const msg =
@@ -292,7 +410,6 @@ export function JobProvider({ children }) {
     }
   };
 
-  // Edit Job Details
   const editJob = async (jobId, updatedData) => {
     try {
       const res = await jobsAPI.updateJob(jobId, updatedData);
@@ -302,7 +419,9 @@ export function JobProvider({ children }) {
           id: res.data.job._id || res.data.job.id,
           companyId: res.data.job.companyId?._id || res.data.job.companyId || res.data.job.companyId?.id,
         };
-        setJobs((prev) => prev.map((j) => (j.id === jobId || j._id === jobId ? updated : j)));
+        setJobs((prev) =>
+          prev.map((j) => (String(j.id || j._id) === String(jobId) ? updated : j))
+        );
         refreshCategoryStats();
         return updated;
       }
@@ -316,7 +435,6 @@ export function JobProvider({ children }) {
     }
   };
 
-  // Admin Job Operations
   const adminApproveJob = async (jobId) => {
     try {
       await adminAPI.moderateJob(jobId, 'Published');
@@ -333,11 +451,10 @@ export function JobProvider({ children }) {
 
   const adminToggleFeature = (jobId) => {
     setJobs((prev) =>
-      prev.map((j) => (j.id === jobId ? { ...j, isFeatured: !j.isFeatured } : j))
+      prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, isFeatured: !j.isFeatured } : j))
     );
   };
 
-  // Admin Verification of CA Firm
   const adminVerifyCompany = async (companyId, isVerified = true) => {
     try {
       await adminAPI.verifyCompany(companyId, isVerified);
@@ -345,7 +462,7 @@ export function JobProvider({ children }) {
 
     setCompanies((prev) =>
       prev.map((c) =>
-        c.id === companyId
+        String(c.id || c._id) === String(companyId)
           ? {
               ...c,
               isVerified,
@@ -356,7 +473,6 @@ export function JobProvider({ children }) {
     );
   };
 
-  // Employer Applicant Management (Change Status)
   const updateApplicationStatus = async (appId, newStatus, note = '') => {
     try {
       await applicationsAPI.updateStatus(appId, newStatus, note);
@@ -364,7 +480,7 @@ export function JobProvider({ children }) {
 
     setApplications((prev) =>
       prev.map((app) => {
-        if (app.id === appId) {
+        if (String(app.id || app._id) === String(appId)) {
           const historyEntry = {
             status: newStatus,
             date: new Date().toISOString(),
@@ -381,9 +497,8 @@ export function JobProvider({ children }) {
     );
   };
 
-  // Lookup helpers
-  const getJobById = (id) => jobs.find((j) => j.id === id || j._id === id);
-  const getCompanyById = (id) => companies.find((c) => c.id === id || c._id === id);
+  const getJobById = (id) => jobs.find((j) => String(j.id || j._id) === String(id));
+  const getCompanyById = (id) => companies.find((c) => String(c.id || c._id) === String(id));
 
   return (
     <JobContext.Provider
@@ -395,6 +510,7 @@ export function JobProvider({ children }) {
         domains: initialDomains,
         applications,
         savedJobIds,
+        savedJobs,
         toggleSaveJob,
         isJobSaved,
         applyToJob,

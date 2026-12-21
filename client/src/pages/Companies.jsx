@@ -75,7 +75,10 @@ export default function Companies() {
       {/* Companies Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map((company) => {
-          const compJobs = jobs.filter((j) => j.companyId === company.id && j.status === 'Published');
+          const compJobs = jobs.filter((j) => {
+            const jCompId = j.companyId?._id || j.companyId?.id || j.companyId;
+            return (jCompId === company.id || jCompId === company._id) && j.status === 'Published';
+          });
           return (
             <div
               key={company.id}

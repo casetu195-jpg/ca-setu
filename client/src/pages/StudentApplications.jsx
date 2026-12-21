@@ -9,9 +9,13 @@ export default function StudentApplications() {
   const { user } = useAuth();
   const { applications, getJobById, getCompanyById } = useJobs();
 
-  const myApps = applications.filter(
-    (a) => a.studentId === user?.id || a.studentEmail === user?.email
-  );
+  const myApps = applications.filter((a) => {
+    const appStudentId = a.studentId?._id || a.studentId?.id || a.studentId;
+    return (
+      (appStudentId && user?.id && String(appStudentId) === String(user.id)) ||
+      (a.studentEmail && user?.email && a.studentEmail.toLowerCase() === user.email.toLowerCase())
+    );
+  });
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -45,7 +49,7 @@ export default function StudentApplications() {
       ) : (
         <div className="space-y-4">
           {myApps.map((app) => {
-            const job = getJobById(app.jobId);
+            const job = app.job || getJobById(app.jobId);
             const comp = job ? getCompanyById(job.companyId) : null;
             return (
               <div

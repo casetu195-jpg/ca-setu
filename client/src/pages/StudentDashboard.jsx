@@ -19,22 +19,25 @@ import {
 
 export default function StudentDashboard() {
   const { user } = useAuth();
-  const { applications, savedJobIds, jobs, getJobById, getCompanyById } = useJobs();
+  const { applications, savedJobs, savedJobIds, jobs, getJobById, getCompanyById } = useJobs();
 
   // Filter student's applications
   const studentApps = applications.filter(
-    (a) => a.studentId === user?.id || a.studentEmail === user?.email
+    (a) =>
+      String(a.studentId?._id || a.studentId) === String(user?.id) ||
+      (user?.email && a.studentEmail === user.email)
   );
 
   const shortlistedCount = studentApps.filter(
     (a) => a.status === 'Shortlisted' || a.status === 'Interview' || a.status === 'Selected'
   ).length;
 
-  const savedJobsList = jobs.filter((j) => savedJobIds.includes(j.id)).slice(0, 3);
+  const savedJobsList = savedJobs.slice(0, 3);
   const recommendedJobs = jobs.filter((j) => j.status === 'Published').slice(0, 3);
 
-  // Profile completion estimate
-  const completionPercentage = user?.name && user?.email && (user?.caStage || user?.city) ? 95 : 75;
+  // Dynamic honest profile score based on real user fields
+  const completedFields = [user?.name, user?.email, user?.phone, user?.caStage, user?.city].filter(Boolean).length;
+  const completionPercentage = Math.round((completedFields / 5) * 100);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -47,11 +50,11 @@ export default function StudentDashboard() {
               Student Workspace
             </span>
             <span className="text-blue-200 text-xs">
-              CA {user?.caStage || 'Final'} Candidate
+              CA {user?.caStage || 'Inter'} Candidate
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Welcome back, {user?.name || 'Aman'}!
+            Welcome back{user?.name ? `, ${user.name}` : ''}!
           </h1>
           <p className="text-sm text-blue-100 max-w-xl">
             Track your articleship and industrial training applications, update your CA achievements, and review interview calls.
@@ -216,7 +219,7 @@ export default function StudentDashboard() {
               to="/student/saved-jobs"
               className="text-xs font-bold text-[#176B87] hover:underline"
             >
-              All ({savedJobsList.length}) &rarr;
+              All ({savedJobIds.length}) &rarr;
             </Link>
           </div>
 

@@ -401,9 +401,25 @@ export async function createJob(req, res, next) {
     }
 
     const jobData = {
-      ...req.body,
+      title: req.body.title,
+      category: req.body.category,
+      categoryName: req.body.categoryName,
+      domain: req.body.domain,
+      city: req.body.city,
+      workMode: req.body.workMode,
+      openVacancies: req.body.openVacancies,
+      requiredGroups: req.body.requiredGroups,
+      attempts: req.body.attempts,
+      deadline: req.body.deadline,
+      description: req.body.description,
+      responsibilities: req.body.responsibilities,
+      whatYouWillLearn: req.body.whatYouWillLearn,
+      requiredSkills: req.body.requiredSkills,
+      preferredSkills: req.body.preferredSkills,
+      stipendPeriod: req.body.stipendPeriod,
       stipendMin: stipendMin !== undefined && !isNaN(stipendMin) ? stipendMin : undefined,
       stipendMax: stipendMax !== undefined && !isNaN(stipendMax) ? stipendMax : undefined,
+      isFeatured: isAdmin ? Boolean(req.body.isFeatured) : false,
       postedByRole: isAdmin ? 'admin' : 'employer',
       postingSource: isAdmin ? 'admin_dashboard' : 'employer_portal',
       isAdminVerified: isAdmin ? true : false,
@@ -496,10 +512,48 @@ export async function updateJob(req, res, next) {
     }
 
     if (req.user.role !== 'admin') {
-      delete req.body.isAdminVerified;
-      delete req.body.postedByRole;
-      delete req.body.postingSource;
-      delete req.body.verifiedAt;
+      // Prevent privilege escalation or tampering with protected fields by non-admin employers
+      const allowedEmployerFields = [
+        'title',
+        'category',
+        'categoryName',
+        'domain',
+        'city',
+        'workMode',
+        'stipendMin',
+        'stipendMax',
+        'stipendPeriod',
+        'openVacancies',
+        'requiredGroups',
+        'attempts',
+        'eligibility',
+        'deadline',
+        'description',
+        'responsibilities',
+        'whatYouWillLearn',
+        'requiredSkills',
+        'preferredSkills',
+        'applicationMethod',
+        'applicationLink',
+        'recruiterEmail',
+        'status',
+      ];
+      const sanitizedUpdate = {};
+      for (const field of allowedEmployerFields) {
+        if (req.body[field] !== undefined) {
+          sanitizedUpdate[field] = req.body[field];
+        }
+      }
+
+      // Unverified employers cannot self-publish via PUT /api/jobs/:id
+      if (sanitizedUpdate.status === 'Published') {
+        const company = await Company.findOne({ userId: req.user._id }).select('isVerified');
+        if (!company?.isVerified) {
+          sanitizedUpdate.status = 'Pending Review';
+        }
+      }
+
+      req.body = sanitizedUpdate;
     }
 
     job = await Job.findByIdAndUpdate(req.params.id, req.body, {

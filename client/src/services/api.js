@@ -22,18 +22,17 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Interceptor: handle 401 unauthorized
+// Interceptor: handle 401 unauthorized consistently
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      // Token expired or invalid
-      // Only clear if on protected pages
-      if (window.location.pathname.startsWith('/student') || 
-          window.location.pathname.startsWith('/employer') || 
-          window.location.pathname.startsWith('/admin')) {
+    if (error.response && error.response.status === 401 && localStorage.getItem('ca_setu_token')) {
+      const requestUrl = String(error.config?.url || '');
+      // Do not wipe on deliberate bad-password login/register calls; clear on authenticated session failures
+      if (!requestUrl.includes('/auth/login') && !requestUrl.includes('/auth/register') && !requestUrl.includes('/auth/google')) {
         localStorage.removeItem('ca_setu_token');
         localStorage.removeItem('ca_setu_user');
+        window.dispatchEvent(new CustomEvent('cadwar:session-expired'));
       }
     }
     return Promise.reject(error);
@@ -47,6 +46,9 @@ export const authAPI = {
   googleAuth: (credential) => api.post('/auth/google', { credential }),
   recordConsent: (consentData) => api.post('/auth/consent', consentData),
   getMe: () => api.get('/auth/me'),
+  updateProfile: (profileData) => api.put('/auth/profile', profileData),
+  getSavedJobs: () => api.get('/auth/saved-jobs'),
+  toggleSavedJob: (jobId) => api.put(`/auth/saved-jobs/${encodeURIComponent(jobId)}`),
 };
 
 // Jobs endpoints

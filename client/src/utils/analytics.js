@@ -9,6 +9,8 @@ const PHONE_VALUE_REGEX = /(?:\+91[\s-]?)?[6-9]\d{9}\b/g;
 
 let hasInitializedStub = false;
 let configuredId = null;
+let hasGrantedConsentApplied = false;
+let sessionDismissed = false;
 let lastPagePathTracked = '';
 let lastPageTrackedAt = 0;
 let lastJobViewId = '';
@@ -38,9 +40,13 @@ export function getAnalyticsConsent() {
   try {
     const val = window.localStorage.getItem(ANALYTICS_CONSENT_KEY);
     if (val === 'granted' || val === 'denied') return val;
+    if (sessionDismissed) return 'denied';
+    try {
+      if (window.sessionStorage?.getItem(ANALYTICS_CONSENT_KEY) === 'denied') return 'denied';
+    } catch {}
     return null;
   } catch {
-    return null;
+    return sessionDismissed ? 'denied' : null;
   }
 }
 
@@ -133,12 +139,15 @@ export function initGA4(overrideId) {
   window[`ga-disable-${id}`] = false;
   ensureGtagStub();
 
-  window.gtag('consent', 'update', {
-    analytics_storage: 'granted',
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-  });
+  if (!hasGrantedConsentApplied) {
+    hasGrantedConsentApplied = true;
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+  }
 
   if (!document.getElementById('ca-dwar-ga4-script')) {
     const script = document.createElement('script');
@@ -164,16 +173,25 @@ export function initGA4(overrideId) {
 
 export function grantAnalyticsConsent(overrideId) {
   if (typeof window === 'undefined') return false;
+  sessionDismissed = false;
   try {
     window.localStorage.setItem(ANALYTICS_CONSENT_KEY, 'granted');
+  } catch {}
+  try {
+    window.sessionStorage?.setItem(ANALYTICS_CONSENT_KEY, 'granted');
   } catch {}
   return initGA4(overrideId);
 }
 
 export function revokeAnalyticsConsent(overrideId) {
   if (typeof window === 'undefined') return;
+  sessionDismissed = true;
+  hasGrantedConsentApplied = false;
   try {
     window.localStorage.setItem(ANALYTICS_CONSENT_KEY, 'denied');
+  } catch {}
+  try {
+    window.sessionStorage?.setItem(ANALYTICS_CONSENT_KEY, 'denied');
   } catch {}
 
   const id = getMeasurementId(overrideId);
@@ -313,6 +331,8 @@ export function openAnalyticsConsentBanner() {
 export function __resetAnalyticsStateForTesting() {
   hasInitializedStub = false;
   configuredId = null;
+  hasGrantedConsentApplied = false;
+  sessionDismissed = false;
   lastPagePathTracked = '';
   lastPageTrackedAt = 0;
   lastJobViewId = '';

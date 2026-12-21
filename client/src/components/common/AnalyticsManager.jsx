@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ANALYTICS_CONSENT_OPEN_EVENT,
@@ -23,11 +23,11 @@ export default function AnalyticsManager() {
     () => gaConfigured && getAnalyticsConsent() === null
   );
 
-  // Initialize gtag / Consent Mode once on mount
+  // Initialize gtag / Consent Mode once on mount if consent is already granted
   useEffect(() => {
-    if (!gaConfigured) return;
+    if (!gaConfigured || consent !== 'granted') return;
     initGA4();
-  }, [gaConfigured]);
+  }, [gaConfigured, consent]);
 
   // Listen for manual "Analytics Preferences" re-open requests from Footer / Privacy Policy
   useEffect(() => {
@@ -56,27 +56,36 @@ export default function AnalyticsManager() {
     return () => window.clearTimeout(timer);
   }, [gaConfigured, consent, location.pathname, location.search]);
 
-  const handleAccept = () => {
+  const handleAccept = useCallback(() => {
     grantAnalyticsConsent();
     setConsent('granted');
     setBannerOpen(false);
-    trackPageView(
-      `${location.pathname}${location.search || ''}`,
-      document.title
-    );
-  };
+  }, []);
 
-  const handleDecline = () => {
+  const handleDecline = useCallback(() => {
     revokeAnalyticsConsent();
     setConsent('denied');
     setBannerOpen(false);
-  };
+  }, []);
+
+  // Allow Escape key to cleanly dismiss banner (persisting non-consent)
+  useEffect(() => {
+    if (!bannerOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleDecline();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [bannerOpen, handleDecline]);
 
   if (!bannerOpen) return null;
 
   return (
-    <aside
+    <div
       role="dialog"
+      aria-modal="false"
       aria-label="Analytics and cookie preferences"
       className="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:max-w-md z-50 rounded-xl border border-[#D9E2EC] bg-white/95 backdrop-blur shadow-md p-4 text-[#102A43]"
     >
@@ -100,9 +109,9 @@ export default function AnalyticsManager() {
         </div>
         <button
           type="button"
-          onClick={() => setBannerOpen(false)}
+          onClick={handleDecline}
           aria-label="Close analytics preferences"
-          className="text-[#52616B] hover:text-[#102A43] text-xs font-semibold px-1.5 py-0.5 rounded"
+          className="text-[#52616B] hover:text-[#102A43] text-xs font-semibold px-1.5 py-0.5 rounded cursor-pointer"
         >
           ✕
         </button>
@@ -112,7 +121,7 @@ export default function AnalyticsManager() {
         <button
           type="button"
           onClick={handleDecline}
-          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
             consent === 'denied'
               ? 'border-[#52616B] bg-[#EEF4F8] text-[#102A43]'
               : 'border-[#D9E2EC] bg-white text-[#52616B] hover:bg-[#F7F8FA]'
@@ -123,11 +132,11 @@ export default function AnalyticsManager() {
         <button
           type="button"
           onClick={handleAccept}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#102A43] text-white hover:bg-[#176B87] transition-colors"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#102A43] text-white hover:bg-[#176B87] transition-colors cursor-pointer"
         >
           Accept Analytics
         </button>
       </div>
-    </aside>
+    </div>
   );
 }

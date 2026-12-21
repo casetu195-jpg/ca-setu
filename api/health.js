@@ -13,7 +13,6 @@ export default async function handler(req, res) {
   }
 
   const isDbConnected = mongoose.connection.readyState === 1;
-  const lastError = global.mongoose?.lastError;
 
   res.setHeader('Content-Type', 'application/json');
   return res.status(200).json({
@@ -21,12 +20,6 @@ export default async function handler(req, res) {
     message: 'CA Dwar API Gateway Operational',
     hasMongoUri,
     database: isDbConnected ? 'connected' : 'disconnected',
-    databaseHost: isDbConnected ? mongoose.connection.host : null,
-    databaseState: isDbConnected
-      ? 'MongoDB Atlas Connected'
-      : hasMongoUri
-      ? `Connection Failed: ${lastError || 'Authentication or Network Access issue in Atlas'}`
-      : 'MONGO_URI is missing in Vercel Environment Variables',
     environment: process.env.NODE_ENV || 'production',
     serverless: true,
     timestamp: new Date().toISOString(),

@@ -2,12 +2,10 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useJobs } from '../context/JobContext';
 import JobCard from '../components/common/JobCard';
-import { Bookmark, Inbox } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 
 export default function StudentSavedJobs() {
-  const { jobs, savedJobIds } = useJobs();
-
-  const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
+  const { savedJobs } = useJobs();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -17,10 +15,10 @@ export default function StudentSavedJobs() {
           <span>Saved Opportunities</span>
         </div>
         <h1 className="text-2xl font-extrabold text-[#102A43] mt-1">
-          Bookmarked CA Vacancies
+          Bookmarked CA Vacancies ({savedJobs.length})
         </h1>
         <p className="text-sm text-slate-600">
-          Review and submit applications to the firms and roles you've shortlisted.
+          Review and submit applications to the firms and roles you&apos;ve shortlisted.
         </p>
       </div>
 

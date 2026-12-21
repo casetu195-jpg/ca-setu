@@ -24,9 +24,13 @@ export default function EmployerJobs() {
   }
 
   const company =
-    companies.find((c) => c.id === user?.companyId) || (companies.length > 0 ? companies[0] : { id: '', name: user?.companyName || 'Employer' });
+    companies.find((c) => c.id === user?.companyId || c._id === user?.companyId || c.userId === user?.id) ||
+    { id: user?.companyId || '', name: user?.companyName || 'Employer' };
 
-  const employerJobs = jobs.filter((j) => j.companyId === company.id);
+  const employerJobs = jobs.filter((j) => {
+    const compId = j.companyId?._id || j.companyId?.id || j.companyId;
+    return company.id ? compId === company.id : j.postedBy === user?.id;
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">

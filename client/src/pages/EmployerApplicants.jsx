@@ -15,6 +15,7 @@ export default function EmployerApplicants() {
 
   const { user } = useAuth();
   const { applications, jobs, companies, updateApplicationStatus, getJobById } = useJobs();
+  const [statusFilter, setStatusFilter] = useState('all');
 
   if (user?.role === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
@@ -22,11 +23,11 @@ export default function EmployerApplicants() {
 
   const company =
     companies.find((c) => c.id === user?.companyId || c._id === user?.companyId || c.userId === user?.id) ||
-    (companies.length > 0 ? companies[0] : { id: '', name: user?.companyName || 'Employer' });
+    { id: user?.companyId || '', _id: user?.companyId || '', name: user?.companyName || 'Employer' };
 
   const employerJobs = jobs.filter((j) => {
     const compId = j.companyId?._id || j.companyId?.id || j.companyId;
-    return compId === company.id || compId === company._id;
+    return company.id ? (compId === company.id || compId === company._id) : j.postedBy === user?.id;
   });
 
   // Filter applications belonging to employer's jobs
@@ -35,8 +36,6 @@ export default function EmployerApplicants() {
     if (filterJobId !== 'all' && appJobId !== filterJobId) return false;
     return true;
   });
-
-  const [statusFilter, setStatusFilter] = useState('all');
 
   const filteredApps = relevantApps.filter((a) => {
     if (statusFilter !== 'all' && a.status !== statusFilter) return false;
@@ -175,10 +174,12 @@ export default function EmployerApplicants() {
                         <Mail className="w-3.5 h-3.5 text-slate-400" />
                         {app.studentEmail}
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Phone className="w-3.5 h-3.5 text-slate-400" />
-                        {app.studentPhone}
-                      </span>
+                      {app.studentPhone && (
+                        <span className="flex items-center gap-1">
+                          <Phone className="w-3.5 h-3.5 text-slate-400" />
+                          {app.studentPhone}
+                        </span>
+                      )}
                     </div>
                   </div>
 
