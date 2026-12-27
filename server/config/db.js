@@ -18,6 +18,12 @@ export async function connectDB() {
     return null;
   }
 
+  // Reset stale cached connection/promise if Mongoose dropped back to disconnected/disconnecting
+  if (mongoose.connection.readyState === 0 || mongoose.connection.readyState === 3) {
+    cached.conn = null;
+    cached.promise = null;
+  }
+
   // If connection already established, return cached connection
   if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
@@ -28,7 +34,7 @@ export async function connectDB() {
     const opts = {
       bufferCommands: false, // Disable Mongoose buffering for serverless
       maxPoolSize: 10,       // Maintain up to 10 socket connections
-      serverSelectionTimeoutMS: 5000, // Keep trying to send operations for 5 seconds
+      serverSelectionTimeoutMS: 10000, // Allow enough time for TLS + SRV resolution on cold starts
       socketTimeoutMS: 45000, // Close sockets after 45 seconds of inactivity
     };
 
