@@ -393,9 +393,10 @@ export function resolveJobApplicationState(job) {
     { val: job.applicationLink || job.applicationUrl, hint: '' },
   ];
 
-  // Fallback only if sourceUrl itself is a validated non-third-party employer site AND method isn't internal/unavailable
-  if (!job.applicationLink && job.sourceUrl && job.applicationMethod === 'external') {
-    rawUrlCandidates.push({ val: job.sourceUrl, hint: 'official_website' });
+  // Fallback only if sourceUrl itself is a validated non-third-party destination (e.g. official career site, ATS, or linkedin.com/jobs/view/)
+  // and method isn't internal; evaluateApplicationDestination() still strictly blocks LinkedIn feed posts, CA Buddy, Google News, and shorteners.
+  if (!job.applicationLink && job.sourceUrl && job.applicationMethod !== 'internal') {
+    rawUrlCandidates.push({ val: job.sourceUrl, hint: '' });
   }
 
   for (const cand of rawUrlCandidates) {

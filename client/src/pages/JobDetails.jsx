@@ -35,6 +35,7 @@ import {
   FileText,
   CheckCircle2,
   ArrowRight,
+  X,
 } from 'lucide-react';
 
 function createClickIdempotencyKey() {
@@ -56,13 +57,22 @@ export default function JobDetails() {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
   const [copyAlert, setCopyAlert] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedEmailBody, setCopiedEmailBody] = useState(false);
   const [emailInitiated, setEmailInitiated] = useState(false);
+  const [emailFallbackInfo, setEmailFallbackInfo] = useState(null);
   const [isTrackingApply, setIsTrackingApply] = useState(false);
   const [applyTrackError, setApplyTrackError] = useState('');
   const [popupFallbackUrl, setPopupFallbackUrl] = useState('');
   const pendingClickRef = useRef({ key: '', channel: '', destination: '', jobId: '' });
   const emailClickLockRef = useRef({ email: '', timestamp: 0 });
   const trackedJobIdRef = useRef(null);
+
+  useEffect(() => {
+    setEmailFallbackInfo(null);
+    setEmailInitiated(false);
+    setApplyTrackError('');
+    setPopupFallbackUrl('');
+  }, [id]);
 
   // Fallback direct fetch if job not in memory/cached context
   useEffect(() => {
@@ -184,18 +194,20 @@ export default function JobDetails() {
       .trim();
 
     if (!EMAIL_ADDRESS_PATTERN.test(emailAddr)) {
-      return { emailAddr: '', mailtoHref: '', gmailWebHref: '' };
+      return { emailAddr: '', mailtoHref: '', gmailWebHref: '', rawSubject: '', rawBody: '' };
     }
 
-    const safeTitle = String(job.title || 'CA Opportunity').trim();
-    const safeCompany = String(displayName || 'Hiring Team').trim();
+    const safeTitle = String(job.title || 'CA Opportunity').trim().slice(0, 120);
+    const safeCompany = String(displayName || 'Hiring Team').trim().slice(0, 100);
     const refId = String(job.id || job._id || id || '').trim();
-    const subject = encodeURIComponent(`Application for ${safeTitle} - ${safeCompany}`);
-    const body = encodeURIComponent(
-      `Dear Hiring Team at ${safeCompany},\n\nI am writing to express my interest in applying for the ${safeTitle} vacancy listed on CA Dwar (Ref: ${refId}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
-    );
+    const rawSubject = `Application for ${safeTitle} - ${safeCompany}`;
+    const rawBody = `Dear Hiring Team at ${safeCompany},\n\nI am writing to express my interest in applying for the ${safeTitle} vacancy listed on CA Dwar (Ref: ${refId}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`;
+    const subject = encodeURIComponent(rawSubject);
+    const body = encodeURIComponent(rawBody);
     return {
       emailAddr,
+      rawSubject,
+      rawBody,
       mailtoHref: `mailto:${emailAddr}?subject=${subject}&body=${body}`,
       gmailWebHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(emailAddr)}&su=${subject}&body=${body}`,
     };
@@ -218,6 +230,7 @@ export default function JobDetails() {
     }
 
     setEmailInitiated(true);
+    setEmailFallbackInfo(emailLinks);
     setApplyTrackError('');
 
     const targetJobId = String(job.id || job._id || id || '').trim();
@@ -778,14 +791,14 @@ export default function JobDetails() {
       {/* Main Grid: Description & Structured Content (Left) + Sticky Application Panel (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Left Column: PART 2.C - Organized Job Description */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 min-w-0 space-y-6">
           {/* Section 1: About the Role */}
           <div className="bg-white border border-[#D9E2EC] rounded-2xl p-6 sm:p-7 shadow-xs space-y-4">
             <h2 className="text-lg font-bold text-[#102A43] flex items-center gap-2">
               <Briefcase className="w-5 h-5 text-[#102A43]" />
               <span>About the Role</span>
             </h2>
-            <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line font-normal space-y-2">
+            <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] font-normal space-y-2">
               {job.description}
             </div>
           </div>
@@ -815,7 +828,7 @@ export default function JobDetails() {
                 <Users className="w-5 h-5 text-[#102A43]" />
                 <span>Candidate Profile & Prerequisites</span>
               </h2>
-              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-4">
+              <div className="text-sm text-slate-700 leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] bg-[#F7F8FA] border border-[#E2E8F0] rounded-xl p-4">
                 {candidateProfileText}
               </div>
             </div>
@@ -1554,6 +1567,106 @@ export default function JobDetails() {
           )}
         </div>
       </div>
+
+      {/* Email Application Confirmation & Visible Fallback Modal (triggers when Apply via Email is clicked) */}
+      {emailFallbackInfo && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Email Application Options"
+        >
+          <div
+            className="fixed inset-0 bg-slate-900/55 backdrop-blur-xs"
+            onClick={() => setEmailFallbackInfo(null)}
+          />
+          <div className="relative bg-white border border-[#D9E2EC] rounded-2xl max-w-lg w-full p-6 shadow-2xl z-10 space-y-4">
+            <button
+              type="button"
+              onClick={() => setEmailFallbackInfo(null)}
+              aria-label="Close email dialog"
+              className="absolute top-4 right-4 p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-start gap-3 pr-6">
+              <div className="w-10 h-10 rounded-xl bg-[#EEF4F8] text-[#176B87] flex items-center justify-center shrink-0">
+                <Mail className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-base font-extrabold text-[#102A43]">
+                  Send Your Application via Email
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  We triggered your device&apos;s default email client for <strong>{emailFallbackInfo.emailAddr}</strong>. If your browser has no email app configured, compose immediately with Gmail Web or copy the details below.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#F7F8FA] border border-[#D9E2EC] rounded-xl p-3.5 space-y-2 text-xs">
+              <div>
+                <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">
+                  Recruiter Email (To)
+                </span>
+                <span className="font-bold text-[#102A43] break-all">{emailFallbackInfo.emailAddr}</span>
+              </div>
+              <div>
+                <span className="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">
+                  Pre-filled Subject
+                </span>
+                <span className="font-medium text-slate-700 break-words">{emailFallbackInfo.rawSubject}</span>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <a
+                href={emailFallbackInfo.gmailWebHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-4 bg-[#102A43] hover:bg-[#176B87] text-white font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-2"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Open &amp; Send in Gmail (Web) ↗</span>
+              </a>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a
+                  href={emailFallbackInfo.mailtoHref}
+                  className="py-2.5 px-3 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#102A43] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#176B87]" />
+                  <span>Open Email App Again</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={(e) => handleCopyEmail(e, emailFallbackInfo.emailAddr)}
+                  className="py-2.5 px-3 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#102A43] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-[#176B87]" />}
+                  <span>{copiedEmail ? 'Email Copied ✓' : 'Copy Email Address'}</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const fullDraft = `To: ${emailFallbackInfo.emailAddr}\nSubject: ${emailFallbackInfo.rawSubject}\n\n${emailFallbackInfo.rawBody}`;
+                  if (navigator.clipboard) {
+                    navigator.clipboard.writeText(fullDraft);
+                    setCopiedEmailBody(true);
+                    setTimeout(() => setCopiedEmailBody(false), 2500);
+                  }
+                }}
+                className="w-full py-2 text-[11px] font-semibold text-[#176B87] hover:underline cursor-pointer"
+              >
+                {copiedEmailBody ? 'Copied full subject & draft message ✓' : 'Copy full subject & application message'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Internal Application Modal */}
       <ApplicationModal

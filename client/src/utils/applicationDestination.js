@@ -372,8 +372,8 @@ export function resolveJobApplicationState(job) {
     { val: job.applicationLink || job.applicationUrl, hint: '' },
   ];
 
-  if (!job.applicationLink && job.sourceUrl && job.applicationMethod === 'external') {
-    rawUrlCandidates.push({ val: job.sourceUrl, hint: 'official_website' });
+  if (!job.applicationLink && job.sourceUrl && job.applicationMethod !== 'internal') {
+    rawUrlCandidates.push({ val: job.sourceUrl, hint: '' });
   }
 
   for (const cand of rawUrlCandidates) {
