@@ -5,6 +5,31 @@
  * NEVER masquerade as direct employer Apply Now destinations.
  */
 
+/**
+ * Effective cutoff for the new application-resolution & verification rules:
+ *  - Historical (< 28 Dec 2026 00:00:00 IST): preserve exact pre-Dec 21 behavior
+ *  - New (>= 28 Dec 2026 00:00:00 IST): use Cases A-E resolver & verification rules
+ */
+export const NEW_APPLICATION_SYSTEM_CUTOFF_ISO = '2026-12-27T18:30:00.000Z';
+export const NEW_APPLICATION_SYSTEM_CUTOFF_MS = Date.parse(NEW_APPLICATION_SYSTEM_CUTOFF_ISO);
+
+/**
+ * Returns true only for vacancies created/first ingested from 28 Dec 2026 00:00 IST onwards.
+ * Uses the immutable first-ingestion timestamp (`createdAt`) and safely defaults
+ * missing or invalid timestamps to `false` (preserving legacy behavior).
+ */
+export function isNewApplicationSystemJob(job) {
+  if (!job || typeof job !== 'object') return false;
+  const rawCreatedAt = job.createdAt;
+  if (rawCreatedAt === undefined || rawCreatedAt === null || rawCreatedAt === '') return false;
+  const normalized =
+    typeof rawCreatedAt === 'object' && !(rawCreatedAt instanceof Date) && rawCreatedAt.$date
+      ? rawCreatedAt.$date
+      : rawCreatedAt;
+  const ts = normalized instanceof Date ? normalized.getTime() : Date.parse(String(normalized));
+  return Number.isFinite(ts) && ts >= NEW_APPLICATION_SYSTEM_CUTOFF_MS;
+}
+
 export const THIRD_PARTY_SOURCE_DOMAINS = [
   'linkedin.com',
   'lnkd.in',
@@ -551,5 +576,195 @@ export function resolveJobApplicationState(job) {
     unavailableReason: hasThirdPartySource
       ? 'Direct employer application details are unavailable (only a third-party post reference was found). This vacancy is flagged for verification.'
       : 'Direct employer application details are unavailable and this vacancy is flagged for verification.',
+  };
+}
+
+const LEGACY_BLOCKED_AGGREGATOR_DOMAINS = [
+  'caway.in',
+  'naukri.com',
+  'indeed.com',
+  'indeed.co.in',
+  'foundit.in',
+  'monsterindia.com',
+  'shine.com',
+  'internshala.com',
+  'freshersworld.com',
+  'timesjobs.com',
+  'instahyre.com',
+  'hirist.com',
+  'hirist.tech',
+  'iimjobs.com',
+  'glassdoor.com',
+  'glassdoor.co.in',
+  'simplyhired.com',
+  'simplyhired.co.in',
+  'jooble.org',
+  'caclubindia.com',
+  'casansaar.com',
+  'taxguru.in',
+  'cadwar.in',
+  'unstop.com',
+  'cutshort.io',
+  'apna.co',
+];
+
+const LEGACY_BLOCKED_SHORTENER_DOMAINS = [
+  'tinyurl.com',
+  't.co',
+  'cutt.ly',
+  'rb.gy',
+  'shorturl.at',
+  'is.gd',
+  'ow.ly',
+  'rebrand.ly',
+  'buff.ly',
+];
+
+function parseLegacyUrlDetails(urlStr) {
+  if (!urlStr || typeof urlStr !== 'string') return null;
+  let trimmed = urlStr.trim();
+  if (!trimmed || /^(javascript|data|vbscript):/i.test(trimmed)) return null;
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = 'https://' + trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (!parsed.hostname || !parsed.hostname.includes('.')) return null;
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return {
+      hostname: parsed.hostname.toLowerCase().replace(/^www\./, ''),
+      pathname: (parsed.pathname || '/').toLowerCase(),
+      fullUrl: parsed.href,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Preserves exact pre-Dec 21 destination validation for historical vacancies
+ * created before 28 Dec 2026 00:00 IST.
+ */
+export function evaluateLegacyApplicationDestination(urlStr) {
+  const parsed = parseLegacyUrlDetails(urlStr);
+  if (!parsed) {
+    return { isAllowed: false, isSupported: false, reason: 'Invalid URL' };
+  }
+
+  const { hostname, pathname, fullUrl } = parsed;
+  if (
+    LEGACY_BLOCKED_AGGREGATOR_DOMAINS.some((d) => isHostMatchingDomain(hostname, d)) ||
+    LEGACY_BLOCKED_SHORTENER_DOMAINS.some((d) => isHostMatchingDomain(hostname, d))
+  ) {
+    return {
+      isAllowed: false,
+      isSupported: false,
+      hostname,
+      fullUrl,
+      reason: 'Stored application URL points to a blocked aggregator or shortener domain.',
+    };
+  }
+
+  let destinationType = 'company_website';
+  if (
+    isHostMatchingDomain(hostname, 'forms.gle') ||
+    (isHostMatchingDomain(hostname, 'docs.google.com') && pathname.startsWith('/forms'))
+  ) {
+    destinationType = 'google_form';
+  } else if (
+    isHostMatchingDomain(hostname, 'forms.office.com') ||
+    isHostMatchingDomain(hostname, 'forms.microsoft.com') ||
+    isHostMatchingDomain(hostname, 'typeform.com') ||
+    hostname.startsWith('forms.zoho')
+  ) {
+    destinationType = 'external_form';
+  } else if (
+    isHostMatchingDomain(hostname, 'linkedin.com') ||
+    isHostMatchingDomain(hostname, 'lnkd.in')
+  ) {
+    destinationType = 'linkedin';
+  } else if (SUPPORTED_ATS_DOMAINS.some((d) => isHostMatchingDomain(hostname, d))) {
+    destinationType = 'ats_portal';
+  }
+
+  return {
+    isAllowed: true,
+    isSupported: true,
+    hostname,
+    fullUrl,
+    destinationType,
+    reason: 'Legacy application destination',
+  };
+}
+
+/**
+ * Preserves exact pre-Dec 21 (b461450) vacancy application channel resolution.
+ */
+export function resolveLegacyJobApplicationState(job) {
+  if (!job || typeof job !== 'object') {
+    return {
+      effectiveMethod: 'internal',
+      safeExternalUrl: '',
+      recruiterEmail: '',
+      hasValidRecruiterEmail: false,
+      destinationType: 'internal',
+    };
+  }
+
+  const rawLink = String(
+    job.applicationLink ||
+      job.applicationUrl ||
+      (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
+      ''
+  ).trim();
+  const destEval = rawLink ? evaluateLegacyApplicationDestination(rawLink) : null;
+  const recruiterEmail = String(job.recruiterEmail || '').trim();
+  const hasValidRecruiterEmail = Boolean(recruiterEmail && EMAIL_REGEX.test(recruiterEmail));
+
+  if (destEval && destEval.isAllowed && destEval.isSupported) {
+    return {
+      effectiveMethod: 'external',
+      safeExternalUrl: destEval.fullUrl,
+      recruiterEmail,
+      hasValidRecruiterEmail,
+      destinationType: destEval.destinationType,
+      buttonLabel:
+        destEval.destinationType === 'google_form' || destEval.destinationType === 'external_form'
+          ? 'Apply Now (Google Form) ↗'
+          : destEval.destinationType === 'linkedin'
+          ? 'Apply Now (LinkedIn) ↗'
+          : 'Apply Now ↗',
+    };
+  }
+
+  if (hasValidRecruiterEmail || job.applicationMethod === 'email') {
+    return {
+      effectiveMethod: 'email',
+      safeExternalUrl: '',
+      recruiterEmail,
+      hasValidRecruiterEmail,
+      destinationType: 'recruiter_email',
+      buttonLabel: 'Apply via Email',
+    };
+  }
+
+  if (job.applicationMethod === 'external') {
+    return {
+      effectiveMethod: 'external',
+      safeExternalUrl: '',
+      recruiterEmail,
+      hasValidRecruiterEmail,
+      destinationType: 'company_website',
+      buttonLabel: 'Apply Now ↗',
+    };
+  }
+
+  return {
+    effectiveMethod: 'internal',
+    safeExternalUrl: '',
+    recruiterEmail,
+    hasValidRecruiterEmail,
+    destinationType: 'platform_modal',
+    buttonLabel: 'Apply on CA Dwar',
   };
 }

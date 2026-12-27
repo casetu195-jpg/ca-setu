@@ -4,15 +4,82 @@ import { Job } from '../models/Job.js';
 import {
   EMAIL_REGEX,
   evaluateApplicationDestination,
+  evaluateLegacyApplicationDestination,
+  isNewApplicationSystemJob,
   resolveJobApplicationState,
   sanitizeEmail,
 } from '../utils/applicationDestination.js';
+
+/**
+ * Exact pre-Dec 21 (b461450) click destination resolution for historical vacancies
+ * created before 28 Dec 2026 00:00 IST.
+ */
+function classifyLegacyStoredDestination(job, requestedActionChannel = 'external_link') {
+  const rawExternal = String(
+    job.applicationLink ||
+      job.applicationUrl ||
+      (job.applicationMethod === 'external' ? job.sourceUrl : '') ||
+      ''
+  ).trim();
+
+  if (rawExternal) {
+    const withProtocol =
+      rawExternal.startsWith('http://') || rawExternal.startsWith('https://')
+        ? rawExternal
+        : `https://${rawExternal}`;
+
+    try {
+      const parsed = new URL(withProtocol);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return { error: 'Unsupported application URL protocol.' };
+      }
+    } catch {
+      return { error: 'Stored application link is not a valid URL.' };
+    }
+
+    const legacyEval = evaluateLegacyApplicationDestination(rawExternal);
+    if (!legacyEval.isAllowed || !legacyEval.isSupported) {
+      return { error: legacyEval.reason };
+    }
+
+    return {
+      actionChannel: 'external_link',
+      destinationType: legacyEval.destinationType,
+      redirectUrl: legacyEval.fullUrl,
+    };
+  }
+
+  const recruiterEmail = String(job.recruiterEmail || '').trim();
+  if (recruiterEmail && EMAIL_REGEX.test(recruiterEmail)) {
+    const useGmail = requestedActionChannel === 'email_gmail';
+    return {
+      actionChannel: useGmail ? 'email_gmail' : 'email_mailto',
+      destinationType: useGmail ? 'gmail_web' : 'recruiter_email',
+      redirectUrl: useGmail
+        ? `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recruiterEmail)}`
+        : `mailto:${recruiterEmail}`,
+    };
+  }
+
+  if (job.applicationMethod === 'internal' || !job.applicationMethod) {
+    return {
+      error: 'Internal applications should be submitted directly through the CA Dwar application form.',
+      isInternal: true,
+    };
+  }
+
+  return { error: 'No valid application destination is configured for this vacancy.' };
+}
 
 function classifyStoredDestination(
   job,
   requestedActionChannel = 'external_link',
   requestedDestination = ''
 ) {
+  if (!isNewApplicationSystemJob(job)) {
+    return classifyLegacyStoredDestination(job, requestedActionChannel);
+  }
+
   const state = resolveJobApplicationState(job);
   const candidateDest = String(requestedDestination || '').trim();
 
