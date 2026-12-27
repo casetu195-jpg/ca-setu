@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import mongoose from 'mongoose';
 import { Job } from '../models/Job.js';
 import { Company } from '../models/Company.js';
 import { User } from '../models/User.js';
@@ -144,6 +145,9 @@ export async function publishJobFromAutomation(req, res, next) {
       const targetExtId = body.vacancyId || body.externalId || (req.query && req.query.externalId);
       let jobToClose = null;
       if (targetId) {
+        if (!mongoose.Types.ObjectId.isValid(targetId)) {
+          return res.status(400).json({ success: false, message: 'Invalid jobId format for unpublishing.' });
+        }
         jobToClose = await Job.findById(targetId);
       } else if (targetExtId) {
         jobToClose = await Job.findOne({ externalId: targetExtId });

@@ -24,12 +24,15 @@ export default function EmployerJobs() {
   }
 
   const company =
-    companies.find((c) => c.id === user?.companyId || c._id === user?.companyId || c.userId === user?.id) ||
-    { id: user?.companyId || '', name: user?.companyName || 'Employer' };
+    companies.find(
+      (c) =>
+        (user?.companyId && String(c.id || c._id) === String(user.companyId)) ||
+        (user?.id && String(c.userId) === String(user.id))
+    ) || { id: user?.companyId || '', name: user?.companyName || 'Employer' };
 
   const employerJobs = jobs.filter((j) => {
     const compId = j.companyId?._id || j.companyId?.id || j.companyId;
-    return company.id ? compId === company.id : j.postedBy === user?.id;
+    return company.id ? String(compId) === String(company.id) : String(j.postedBy) === String(user?.id);
   });
 
   return (

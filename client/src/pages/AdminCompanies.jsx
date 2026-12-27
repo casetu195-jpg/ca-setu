@@ -14,9 +14,9 @@ export default function AdminCompanies() {
     if (query) {
       const q = query.toLowerCase();
       return (
-        c.name.toLowerCase().includes(q) ||
-        c.registrationNumber.toLowerCase().includes(q) ||
-        c.city.toLowerCase().includes(q)
+        String(c.name || '').toLowerCase().includes(q) ||
+        String(c.registrationNumber || '').toLowerCase().includes(q) ||
+        String(c.city || '').toLowerCase().includes(q)
       );
     }
     return true;

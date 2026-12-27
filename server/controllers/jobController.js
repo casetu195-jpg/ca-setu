@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Job } from '../models/Job.js';
 import { Company } from '../models/Company.js';
 import { Application } from '../models/Application.js';
@@ -86,7 +87,10 @@ export async function getJobs(req, res, next) {
     let sortOption = { createdAt: -1 };
     if (sort === 'stipend') sortOption = { stipendMax: -1, stipendMin: -1 };
 
-    const jobs = await Job.find(query).populate('companyId').sort(sortOption);
+    const jobs = await Job.find(query)
+      .select('-__v')
+      .populate('companyId', 'userId name firmType registrationNumber city address website logo initials isVerified')
+      .sort(sortOption);
 
     const normalizedJobs = jobs.map((job) => {
       const j = job.toObject ? job.toObject() : { ...job };
@@ -295,6 +299,9 @@ export async function getCategoryStats(req, res, next) {
 // @access  Public
 export async function getJobById(req, res, next) {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: `Resource not found with id of ${req.params.id}` });
+    }
     const job = await Job.findById(req.params.id).populate('companyId');
     if (!job) {
       return res.status(404).json({ success: false, message: 'Job vacancy not found' });
@@ -346,6 +353,7 @@ export async function getJobById(req, res, next) {
 // @access  Private (Employer / Admin)
 export async function createJob(req, res, next) {
   try {
+    req.body = req.body || {};
     const isAdmin = req.user.role === 'admin';
     const rawCompanyName = (req.body.companyName || '').trim();
 
@@ -478,6 +486,10 @@ export async function createJob(req, res, next) {
 // @access  Private (Employer / Admin)
 export async function updateJob(req, res, next) {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Job not found' });
+    }
+    req.body = req.body || {};
     let job = await Job.findById(req.params.id);
     if (!job) {
       return res.status(404).json({ success: false, message: 'Job not found' });
@@ -521,19 +533,15 @@ export async function updateJob(req, res, next) {
     if (req.body.applicationMethod !== undefined) {
       const method = req.body.applicationMethod;
       if (method === 'external') {
-        let link = (req.body.applicationLink || '').trim();
+        const link = (req.body.applicationLink || '').trim();
         if (!link) {
           return res.status(400).json({ success: false, message: 'Application URL is required for External Link method.' });
         }
-        if (!link.startsWith('http://') && !link.startsWith('https://')) {
-          link = 'https://' + link;
+        const destCheck = evaluateApplicationDestination(link, req.body.companyName || job.companyName);
+        if (!destCheck.isAllowed || !destCheck.isSupported) {
+          return res.status(400).json({ success: false, message: destCheck.reason });
         }
-        try {
-          new URL(link);
-          req.body.applicationLink = link;
-        } catch {
-          return res.status(400).json({ success: false, message: 'Please provide a valid application URL.' });
-        }
+        req.body.applicationLink = destCheck.fullUrl;
       } else if (method === 'email') {
         const email = (req.body.recruiterEmail || '').trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -605,6 +613,9 @@ export async function updateJob(req, res, next) {
 // @access  Private (Employer / Admin)
 export async function deleteJob(req, res, next) {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Job vacancy not found' });
+    }
     const job = await Job.findById(req.params.id);
     if (!job) {
       return res.status(404).json({ success: false, message: 'Job vacancy not found' });

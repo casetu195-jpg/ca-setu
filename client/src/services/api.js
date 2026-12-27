@@ -56,7 +56,27 @@ export const jobsAPI = {
   getJobs: (params) => api.get('/jobs', { params }),
   getCategoryStats: () => api.get('/jobs/category-stats'),
   getJobById: (id) => api.get(`/jobs/${id}`),
-  trackApplyClick: (id, payload) => api.post(`/jobs/${encodeURIComponent(id)}/apply-click`, payload),
+  trackApplyClick: async (id, payload, options = {}) => {
+    if (options.keepalive && typeof fetch === 'function') {
+      const token = localStorage.getItem('ca_setu_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(`${API_URL}/jobs/${encodeURIComponent(id)}/apply-click`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+        keepalive: true,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data?.message || 'Unable to record Apply Now click.');
+        err.response = { status: res.status, data };
+        throw err;
+      }
+      return { data };
+    }
+    return api.post(`/jobs/${encodeURIComponent(id)}/apply-click`, payload);
+  },
   createJob: (jobData) => api.post('/jobs', jobData),
   updateJob: (id, jobData) => api.put(`/jobs/${id}`, jobData),
   deleteJob: (id) => api.delete(`/jobs/${id}`),

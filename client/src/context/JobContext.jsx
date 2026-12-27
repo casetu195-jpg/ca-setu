@@ -268,10 +268,14 @@ export function JobProvider({ children }) {
     } catch {}
   }, [currentUserId, rawSavedJobIds]);
 
-  // Persist jobs cache
+  // Persist lightweight jobs cache only when small enough to avoid blocking UI thread or exceeding storage quota
   useEffect(() => {
     try {
-      localStorage.setItem('ca_setu_jobs', JSON.stringify(jobs));
+      if (jobs.length <= 250) {
+        localStorage.setItem('ca_setu_jobs', JSON.stringify(jobs));
+      } else {
+        localStorage.removeItem('ca_setu_jobs');
+      }
     } catch {}
   }, [jobs]);
 
@@ -468,21 +472,42 @@ export function JobProvider({ children }) {
   const adminApproveJob = async (jobId) => {
     try {
       await adminAPI.moderateJob(jobId, 'Published');
-    } catch {}
-    updateJobStatus(jobId, 'Published');
+      setJobs((prev) =>
+        prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, status: 'Published' } : j))
+      );
+      refreshCategoryStats();
+    } catch (err) {
+      console.error('Failed to approve job in database:', err);
+    }
   };
 
   const adminRejectJob = async (jobId) => {
     try {
       await adminAPI.moderateJob(jobId, 'Rejected');
-    } catch {}
-    updateJobStatus(jobId, 'Rejected');
+      setJobs((prev) =>
+        prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, status: 'Rejected' } : j))
+      );
+      refreshCategoryStats();
+    } catch (err) {
+      console.error('Failed to reject job in database:', err);
+    }
   };
 
-  const adminToggleFeature = (jobId) => {
+  const adminToggleFeature = async (jobId) => {
+    const target = jobs.find((j) => String(j.id || j._id) === String(jobId));
+    if (!target) return;
+    const nextFeatured = !target.isFeatured;
     setJobs((prev) =>
-      prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, isFeatured: !j.isFeatured } : j))
+      prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, isFeatured: nextFeatured } : j))
     );
+    try {
+      await jobsAPI.updateJob(jobId, { isFeatured: nextFeatured });
+    } catch (err) {
+      console.error('Failed to persist featured flag in database:', err);
+      setJobs((prev) =>
+        prev.map((j) => (String(j.id || j._id) === String(jobId) ? { ...j, isFeatured: target.isFeatured } : j))
+      );
+    }
   };
 
   const adminVerifyCompany = async (companyId, isVerified = true) => {
@@ -532,11 +557,12 @@ export function JobProvider({ children }) {
     actionChannel = 'external_link',
     idempotencyKey,
     destinationUrl = '',
+    keepalive = false,
   }) => {
     try {
       const payload = { actionChannel, idempotencyKey };
       if (destinationUrl) payload.destinationUrl = destinationUrl;
-      const res = await jobsAPI.trackApplyClick(jobId, payload);
+      const res = await jobsAPI.trackApplyClick(jobId, payload, { keepalive });
       if (res.data?.success) {
         const nextCount = res.data.applicantCount;
         if (typeof nextCount === 'number') {

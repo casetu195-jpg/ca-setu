@@ -118,15 +118,15 @@ export async function register(req, res, next) {
       frn,
       privacyAccepted,
       termsAccepted,
-    } = req.body;
+    } = req.body || {};
 
-    if (!name || !String(name).trim()) {
+    if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({ success: false, message: 'Full name is required.' });
     }
-    if (!email || !String(email).trim()) {
+    if (typeof email !== 'string' || !email.trim()) {
       return res.status(400).json({ success: false, message: 'Valid email address is required.' });
     }
-    if (!password || String(password).length < 6) {
+    if (typeof password !== 'string' || password.length < 6) {
       return res.status(400).json({ success: false, message: 'Password must be at least 6 characters.' });
     }
 
@@ -225,16 +225,16 @@ export async function register(req, res, next) {
 // @access  Public
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    if (!email || !password) {
+    if (typeof email !== 'string' || !email.trim() || typeof password !== 'string' || !password) {
       return res.status(400).json({
         success: false,
         message: 'Please provide both email and password.',
       });
     }
 
-    const user = await User.findOne({ email: String(email).toLowerCase().trim() }).select('+password');
+    const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password');
     if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({
         success: false,
@@ -441,8 +441,8 @@ export async function toggleSavedJob(req, res, next) {
 // @access  Public
 export async function googleAuth(req, res, next) {
   try {
-    const { credential } = req.body;
-    if (!credential) {
+    const { credential } = req.body || {};
+    if (typeof credential !== 'string' || !credential.trim()) {
       return res.status(400).json({
         success: false,
         message: 'Google ID token credential is required.',
@@ -545,7 +545,7 @@ export async function googleAuth(req, res, next) {
 // @access  Private
 export async function recordConsent(req, res, next) {
   try {
-    const { privacyAccepted, termsAccepted, privacyVersion, termsVersion } = req.body;
+    const { privacyAccepted, termsAccepted, privacyVersion, termsVersion } = req.body || {};
     const user = await User.findById(req.user._id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User account not found.' });

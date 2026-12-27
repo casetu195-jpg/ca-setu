@@ -35,10 +35,10 @@ export default function AdminJobs() {
     if (query) {
       const q = query.toLowerCase();
       return (
-        j.title.toLowerCase().includes(q) ||
-        (j.companyName || '').toLowerCase().includes(q) ||
-        j.domain.toLowerCase().includes(q) ||
-        j.city.toLowerCase().includes(q)
+        String(j.title || '').toLowerCase().includes(q) ||
+        String(j.companyName || '').toLowerCase().includes(q) ||
+        String(j.domain || '').toLowerCase().includes(q) ||
+        String(j.city || '').toLowerCase().includes(q)
       );
     }
     return true;

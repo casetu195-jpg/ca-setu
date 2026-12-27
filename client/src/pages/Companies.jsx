@@ -12,10 +12,15 @@ export default function Companies() {
   const navigate = useNavigate();
 
   const filtered = companies.filter((c) => {
-    if (cityFilter !== 'all' && c.city.toLowerCase() !== cityFilter.toLowerCase()) return false;
+    const cityStr = String(c.city || '');
+    if (cityFilter !== 'all' && cityStr.toLowerCase() !== cityFilter.toLowerCase()) return false;
     if (query) {
       const q = query.toLowerCase();
-      return c.name.toLowerCase().includes(q) || c.description?.toLowerCase().includes(q) || c.firmType?.toLowerCase().includes(q);
+      return (
+        String(c.name || '').toLowerCase().includes(q) ||
+        String(c.description || '').toLowerCase().includes(q) ||
+        String(c.firmType || '').toLowerCase().includes(q)
+      );
     }
     return true;
   });

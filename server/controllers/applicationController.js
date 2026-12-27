@@ -1,15 +1,29 @@
+import mongoose from 'mongoose';
 import { Application } from '../models/Application.js';
 import { Job } from '../models/Job.js';
 import { StudentProfile } from '../models/StudentProfile.js';
 import { Company } from '../models/Company.js';
+
+const ALLOWED_APPLICATION_STATUSES = [
+  'Applied',
+  'Under Review',
+  'Shortlisted',
+  'Interview',
+  'Selected',
+  'Rejected',
+];
 
 // @desc    Apply to a job
 // @route   POST /api/applications
 // @access  Private (Student)
 export async function applyToJob(req, res, next) {
   try {
-    const { jobId, coverNote } = req.body;
+    const { jobId, coverNote } = req.body || {};
     const studentId = req.user._id;
+
+    if (!jobId || !mongoose.Types.ObjectId.isValid(jobId)) {
+      return res.status(400).json({ success: false, message: 'Valid vacancy ID is required.' });
+    }
 
     // Check if job exists & is published
     const job = await Job.findById(jobId);
@@ -127,7 +141,14 @@ export async function getAllApplications(req, res, next) {
 // @access  Private (Employer / Admin)
 export async function updateApplicationStatus(req, res, next) {
   try {
-    const { status, note } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Application record not found' });
+    }
+
+    const { status, note } = req.body || {};
+    if (!ALLOWED_APPLICATION_STATUSES.includes(status)) {
+      return res.status(400).json({ success: false, message: 'Invalid application status value.' });
+    }
 
     const application = await Application.findById(req.params.id);
     if (!application) {

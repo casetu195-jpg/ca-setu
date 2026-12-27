@@ -57,11 +57,18 @@ if (process.env.MONGO_URI) {
 
 // Request-level connection check (vital for Vercel Serverless Function cold starts)
 app.use(async (req, res, next) => {
+  const isHealthCheck = req.path === '/api/health' || req.path === '/health' || req.path === '/api';
   if (process.env.MONGO_URI && mongoose.connection.readyState !== 1) {
     try {
       await connectDB();
     } catch (err) {
       console.error('Serverless DB reconnect attempt failed:', err.message);
+    }
+    if (!isHealthCheck && mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        message: 'Service temporarily unavailable while connecting to the database. Please try again shortly.',
+      });
     }
   }
   next();

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Company } from '../models/Company.js';
 import { Job } from '../models/Job.js';
 import { User } from '../models/User.js';
@@ -45,7 +46,10 @@ export async function getAdminStats(req, res, next) {
 // @access  Private (Admin)
 export async function verifyCompany(req, res, next) {
   try {
-    const { isVerified } = req.body;
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Company not found' });
+    }
+    const { isVerified } = req.body || {};
     if (typeof isVerified !== 'boolean') {
       return res.status(400).json({ success: false, message: 'isVerified must be a boolean' });
     }
@@ -80,7 +84,10 @@ export async function verifyCompany(req, res, next) {
 // @access  Private (Admin)
 export async function moderateJob(req, res, next) {
   try {
-    const { status } = req.body; // 'Published' or 'Rejected'
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Job not found' });
+    }
+    const { status } = req.body || {}; // 'Published' or 'Rejected'
     const allowedStatuses = ['Draft', 'Pending Review', 'Published', 'Paused', 'Closed', 'Rejected'];
     if (!allowedStatuses.includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid moderation status value.' });

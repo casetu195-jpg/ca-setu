@@ -61,6 +61,7 @@ export default function JobDetails() {
   const [applyTrackError, setApplyTrackError] = useState('');
   const [popupFallbackUrl, setPopupFallbackUrl] = useState('');
   const pendingClickRef = useRef({ key: '', channel: '', destination: '', jobId: '' });
+  const emailClickLockRef = useRef({ email: '', timestamp: 0 });
   const trackedJobIdRef = useRef(null);
 
   // Fallback direct fetch if job not in memory/cached context
@@ -174,11 +175,24 @@ export default function JobDetails() {
       : 'Opens the employer career page directly.';
   }
 
+  const EMAIL_ADDRESS_PATTERN = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
   const buildEmailLinks = (targetEmail) => {
-    const emailAddr = targetEmail || activeEmail || '';
-    const subject = encodeURIComponent(`Application for ${job.title} - ${displayName}`);
+    const emailAddr = String(targetEmail || activeEmail || '')
+      .replace(/^mailto:/i, '')
+      .replace(/[\r\n]+/g, '')
+      .trim();
+
+    if (!EMAIL_ADDRESS_PATTERN.test(emailAddr)) {
+      return { emailAddr: '', mailtoHref: '', gmailWebHref: '' };
+    }
+
+    const safeTitle = String(job.title || 'CA Opportunity').trim();
+    const safeCompany = String(displayName || 'Hiring Team').trim();
+    const refId = String(job.id || job._id || id || '').trim();
+    const subject = encodeURIComponent(`Application for ${safeTitle} - ${safeCompany}`);
     const body = encodeURIComponent(
-      `Dear Hiring Team at ${displayName},\n\nI am writing to express my interest in applying for the ${job.title} vacancy listed on CA Dwar (Ref: ${job.id || job._id || id}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
+      `Dear Hiring Team at ${safeCompany},\n\nI am writing to express my interest in applying for the ${safeTitle} vacancy listed on CA Dwar (Ref: ${refId}).\n\nKey Details:\n- Name: ${user?.name || '[Your Name]'}\n- Contact: ${user?.phone || '[Contact Number]'}\n- Email: ${user?.email || '[Your Email]'}\n\nPlease let me know the next steps in the application process.\n\nBest regards,\n${user?.name || '[Your Name]'}`
     );
     return {
       emailAddr,
@@ -187,7 +201,60 @@ export default function JobDetails() {
     };
   };
 
-  const { gmailWebHref } = buildEmailLinks(activeEmail);
+  const { mailtoHref: activeMailtoHref, gmailWebHref } = buildEmailLinks(activeEmail);
+
+  // Never block native <a href="mailto:..."> browser navigation; record analytics/backend click in background.
+  const handleEmailMailtoClick = (e, selectedEmail = activeEmail) => {
+    if (isExpired) {
+      e?.preventDefault();
+      return;
+    }
+
+    const emailLinks = buildEmailLinks(selectedEmail || activeEmail);
+    if (!emailLinks.emailAddr || !emailLinks.mailtoHref) {
+      e?.preventDefault();
+      setApplyTrackError('Recruiter email address is invalid or unavailable for this listing.');
+      return;
+    }
+
+    setEmailInitiated(true);
+    setApplyTrackError('');
+
+    const targetJobId = String(job.id || job._id || id || '').trim();
+    if (!targetJobId) return;
+
+    const now = Date.now();
+    if (
+      emailClickLockRef.current.email === emailLinks.emailAddr &&
+      now - emailClickLockRef.current.timestamp < 1500
+    ) {
+      return;
+    }
+    emailClickLockRef.current = { email: emailLinks.emailAddr, timestamp: now };
+
+    const idempotencyKey = createClickIdempotencyKey();
+    trackApplyNowClick({
+      job,
+      method: 'email',
+      destinationType: 'mailto',
+    });
+
+    trackApplyClick({
+      jobId: targetJobId,
+      actionChannel: 'email_mailto',
+      idempotencyKey,
+      destinationUrl: emailLinks.emailAddr,
+      keepalive: true,
+    })
+      .then((res) => {
+        if (res?.success && typeof res.applicantCount === 'number') {
+          setLocalJob((prev) =>
+            prev ? { ...prev, applicantCount: res.applicantCount } : prev
+          );
+        }
+      })
+      .catch(() => {});
+  };
 
   const handleCopyEmail = (e, targetEmail = activeEmail) => {
     e?.preventDefault();
@@ -532,15 +599,20 @@ export default function JobDetails() {
                 </a>
               ) : null
             ) : appMethod === 'email' ? (
-              <button
-                type="button"
-                disabled={isTrackingApply}
-                onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
-                className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 disabled:opacity-70 cursor-pointer"
-              >
-                <Mail className="w-4 h-4" />
-                <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
-              </button>
+              activeMailtoHref ? (
+                <a
+                  href={activeMailtoHref}
+                  onClick={(e) => handleEmailMailtoClick(e, activeEmail)}
+                  className="px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center gap-2 cursor-pointer"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>Apply via Email</span>
+                </a>
+              ) : (
+                <span className="px-4 py-2.5 bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs rounded-xl">
+                  Recruiter Email Unavailable
+                </span>
+              )
             ) : appMethod === 'unavailable' ? (
               <a
                 href="#apply-options-panel"
@@ -904,15 +976,33 @@ export default function JobDetails() {
                     </a>
                   ) : null
                 ) : appMethod === 'email' ? (
-                  <button
-                    type="button"
-                    disabled={isTrackingApply}
-                    onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
-                    className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
-                  >
-                    <Mail className="w-4 h-4" />
-                    <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
-                  </button>
+                  activeMailtoHref ? (
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                      <a
+                        href={activeMailtoHref}
+                        onClick={(e) => handleEmailMailtoClick(e, activeEmail)}
+                        className="w-full sm:w-auto px-6 py-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Mail className="w-4 h-4" />
+                        <span>Apply via Email</span>
+                      </a>
+                      {gmailWebHref && (
+                        <a
+                          href={gmailWebHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => handleTrackedApply(e, 'email_gmail', activeEmail)}
+                          className="w-full sm:w-auto px-4 py-3 bg-white border border-[#D9E2EC] hover:bg-slate-50 text-[#102A43] font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <span>Open in Gmail (Web) ↗</span>
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="inline-flex w-full sm:w-auto px-4 py-2.5 bg-amber-50 border border-amber-200 text-amber-900 font-bold text-xs rounded-xl items-center justify-center gap-1.5">
+                      Recruiter Email Unavailable
+                    </span>
+                  )
                 ) : appMethod === 'multiple' ? (
                   <span className="inline-flex w-full sm:w-auto px-4 py-2.5 bg-white border border-[#D9E2EC] text-[#102A43] font-bold text-xs rounded-xl items-center justify-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-[#176B87]" />
@@ -992,15 +1082,16 @@ export default function JobDetails() {
                       </div>
                       <p className="text-xs font-bold text-[#102A43] break-all">{opt.value}</p>
                       <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={isTrackingApply}
-                          onClick={(e) => handleTrackedApply(e, 'email_mailto', opt.value)}
-                          className="flex-1 py-2 px-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>Email App</span>
-                        </button>
+                        {buildEmailLinks(opt.value).mailtoHref ? (
+                          <a
+                            href={buildEmailLinks(opt.value).mailtoHref}
+                            onClick={(e) => handleEmailMailtoClick(e, opt.value)}
+                            className="flex-1 py-2 px-3 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-lg flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Email App</span>
+                          </a>
+                        ) : null}
                         <a
                           href={buildEmailLinks(opt.value).gmailWebHref}
                           target="_blank"
@@ -1138,15 +1229,16 @@ export default function JobDetails() {
                         {opt.value}
                       </p>
                       <div className="flex gap-2">
-                        <button
-                          type="button"
-                          disabled={isTrackingApply}
-                          onClick={(e) => handleTrackedApply(e, 'email_mailto', opt.value)}
-                          className="flex-1 py-2.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
-                        >
-                          <Mail className="w-3.5 h-3.5" />
-                          <span>Apply via Email</span>
-                        </button>
+                        {buildEmailLinks(opt.value).mailtoHref ? (
+                          <a
+                            href={buildEmailLinks(opt.value).mailtoHref}
+                            onClick={(e) => handleEmailMailtoClick(e, opt.value)}
+                            className="flex-1 py-2.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                          >
+                            <Mail className="w-3.5 h-3.5" />
+                            <span>Apply via Email</span>
+                          </a>
+                        ) : null}
                         <a
                           href={buildEmailLinks(opt.value).gmailWebHref}
                           target="_blank"
@@ -1201,15 +1293,20 @@ export default function JobDetails() {
             ) : appMethod === 'email' ? (
               /* Case A: Recruiter / Firm Email */
               <div className="space-y-3">
-                <button
-                  type="button"
-                  disabled={isTrackingApply}
-                  onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
-                  className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-70 cursor-pointer"
-                >
-                  <Mail className="w-4 h-4" />
-                  <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
-                </button>
+                {activeMailtoHref ? (
+                  <a
+                    href={activeMailtoHref}
+                    onClick={(e) => handleEmailMailtoClick(e, activeEmail)}
+                    className="w-full py-3.5 bg-[#102A43] hover:bg-[#0F2642] text-white font-bold text-sm rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Apply via Email</span>
+                  </a>
+                ) : (
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 font-semibold">
+                    Recruiter email address is invalid or unavailable.
+                  </div>
+                )}
 
                 {/* Feedback indicator when clicked */}
                 {emailInitiated && (
@@ -1219,7 +1316,11 @@ export default function JobDetails() {
                       <span>Opening email draft in your default client...</span>
                     </p>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
-                      If your mail app didn't launch automatically, use the direct Gmail button below or copy the recruiter's address.
+                      If your mail app didn&apos;t launch automatically,{' '}
+                      <a href={activeMailtoHref} className="font-bold text-[#176B87] underline">
+                        click here to open mail app again
+                      </a>
+                      , use Gmail Web below, or copy the recruiter&apos;s address.
                     </p>
                   </div>
                 )}
@@ -1405,15 +1506,33 @@ export default function JobDetails() {
               </a>
             ) : null
           ) : appMethod === 'email' ? (
-            <button
-              type="button"
-              disabled={isTrackingApply}
-              onClick={(e) => handleTrackedApply(e, 'email_mailto', activeEmail)}
-              className="px-5 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 disabled:opacity-70"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>{isTrackingApply ? 'Recording...' : 'Apply via Email'}</span>
-            </button>
+            activeMailtoHref ? (
+              <div className="flex items-center gap-1.5 shrink-0">
+                <a
+                  href={activeMailtoHref}
+                  onClick={(e) => handleEmailMailtoClick(e, activeEmail)}
+                  className="px-4 py-2.5 bg-[#102A43] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  <span>Apply via Email</span>
+                </a>
+                {gmailWebHref && (
+                  <a
+                    href={gmailWebHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => handleTrackedApply(e, 'email_gmail', activeEmail)}
+                    className="px-2.5 py-2.5 bg-white border border-[#D9E2EC] text-[#102A43] text-xs font-bold rounded-xl whitespace-nowrap"
+                  >
+                    Gmail ↗
+                  </a>
+                )}
+              </div>
+            ) : (
+              <span className="px-3.5 py-2 bg-amber-50 border border-amber-300 text-amber-900 text-[11px] font-bold rounded-xl">
+                Email Unavailable
+              </span>
+            )
           ) : appMethod === 'unavailable' ? (
             <a
               href="#apply-options-panel"
