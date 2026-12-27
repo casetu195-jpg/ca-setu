@@ -36,16 +36,38 @@ function createMockRes() {
   };
 }
 
-test('Domain & Destination Evaluator blocks LinkedIn, CA Buddy, Google News, aggregators, shorteners, malformed TLDs', () => {
-  const blockedUrls = [
-    'https://www.linkedin.com/posts/hiring-ca-123',
+test('Domain & Destination Evaluator blocks LinkedIn non-job URLs, lookalikes, CA Buddy, Google News, aggregators, shorteners, malformed TLDs while allowing LinkedIn /jobs/view/', () => {
+  const allowedLinkedInUrls = [
     'https://www.linkedin.com/jobs/view/40129384/',
+    'https://linkedin.com/jobs/view/40129384?trk=public_jobs&utm_source=test',
+    'https://in.linkedin.com/jobs/view/ca-industrial-trainee-at-kpmg-4494277775',
+  ];
+  for (const url of allowedLinkedInUrls) {
+    const srv = serverEval(url, 'KPMG India');
+    const cli = clientEval(url, 'KPMG India');
+    assert.equal(srv.isAllowed, true, `Server should allow ${url}`);
+    assert.equal(cli.isAllowed, true, `Client should allow ${url}`);
+    assert.equal(srv.destinationType, 'ats_portal');
+  }
+
+  const blockedUrls = [
+    'https://www.linkedin.com/',
+    'https://www.linkedin.com/login',
+    'https://www.linkedin.com/company/kpmg-india/',
+    'https://www.linkedin.com/posts/hiring-ca-123',
+    'https://www.linkedin.com/jobs/',
+    'https://www.linkedin.com/jobs/search?keywords=CA',
+    'https://linkedin.com.fake-example.com/jobs/view/40129384',
+    'https://evil-linkedin.com/jobs/view/40129384',
     'https://lnkd.in/dX1234',
     'https://lnkd.i',
     'https://cabuddy.in/jobs/123',
     'https://www.cabuddy.com/articleship/45',
     'https://news.google.com/rss/articles/CBMi123',
     'https://www.naukri.com/job-listings-ca-123',
+    'https://www.indeed.com/viewjob?jk=123',
+    'https://internshala.com/internship/detail/ca-123',
+    'https://www.iimjobs.com/j/ca-123',
     'https://bit.ly/ca-job',
     'javascript:alert(1)',
   ];
@@ -55,6 +77,30 @@ test('Domain & Destination Evaluator blocks LinkedIn, CA Buddy, Google News, agg
     const cli = clientEval(url, 'Test Corp');
     assert.equal(srv.isAllowed, false, `Server should block ${url}`);
     assert.equal(cli.isAllowed, false, `Client should block ${url}`);
+  }
+
+  for (const closedUrl of [
+    'https://docs.google.com/forms/d/123/closedform',
+    'https://careers.company.in/apply/closed',
+  ]) {
+    const srv = serverEval(closedUrl, 'Test Corp');
+    const cli = clientEval(closedUrl, 'Test Corp');
+    assert.equal(srv.isAllowed, false);
+    assert.equal(cli.isAllowed, false);
+    assert.equal(srv.status, 'CLOSED_FORM');
+    assert.equal(cli.status, 'CLOSED_FORM');
+  }
+
+  for (const unrelatedUrl of [
+    'https://linkedinsurance.in/careers/apply',
+    'https://linkedinvest.com/jobs/ca',
+  ]) {
+    const srv = serverEval(unrelatedUrl, 'Employer');
+    const cli = clientEval(unrelatedUrl, 'Employer');
+    assert.equal(srv.isAllowed, true, `Server should allow unrelated domain ${unrelatedUrl}`);
+    assert.equal(cli.isAllowed, true, `Client should allow unrelated domain ${unrelatedUrl}`);
+    assert.equal(srv.destinationType, 'official_website');
+    assert.equal(cli.destinationType, 'official_website');
   }
 });
 
@@ -379,6 +425,37 @@ test('trackApplyClick handles email mailto subject, multiple options selection, 
     assert.equal(resMultiChoice.statusCode, 201);
     assert.equal(resMultiChoice.body.redirectUrl, 'https://www.itcportal.com/careers');
     assert.equal(resMultiChoice.body.click.destinationType, 'official_website');
+
+    // 4. Genuine LinkedIn job posting URL increments applicantCount before redirect
+    currentMockJob = {
+      _id: '507f1f77bcf86cd799439015',
+      title: 'CA Articleship Trainee',
+      companyName: 'KPMG India',
+      category: 'articleship',
+      status: 'Published',
+      applicationMethod: 'external',
+      applicationPortalUrl: 'https://www.linkedin.com/jobs/view/40129384/?trk=public_jobs&utm_source=test',
+      applicationLink: 'https://www.linkedin.com/jobs/view/40129384/?trk=public_jobs&utm_source=test',
+    };
+    const resLiJob = createMockRes();
+    await trackApplyClick(
+      {
+        params: { id: '507f1f77bcf86cd799439015' },
+        body: {
+          idempotencyKey: 'clk_lijob_12345678',
+          actionChannel: 'external_link',
+        },
+      },
+      resLiJob,
+      (e) => { throw e; }
+    );
+    assert.equal(resLiJob.statusCode, 201);
+    assert.equal(resLiJob.body.applicantCount, 1);
+    assert.equal(resLiJob.body.click.destinationType, 'ats_portal');
+    assert.equal(
+      resLiJob.body.redirectUrl,
+      'https://www.linkedin.com/jobs/view/40129384/?trk=public_jobs&utm_source=test'
+    );
   } finally {
     Job.findById = origJobFindById;
     Job.findOneAndUpdate = origJobFindOneAndUpdate;

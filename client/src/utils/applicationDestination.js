@@ -121,6 +121,39 @@ export function isHostMatchingDomain(hostname, domain) {
   return host === dom || host.endsWith('.' + dom);
 }
 
+const LINKEDIN_JOB_VIEW_PATH_RE = /^\/(?:comm\/)?jobs\/view\/([a-z0-9][a-z0-9._~%-]{1,})\/?$/i;
+const LINKEDIN_NON_JOB_SLUGS = new Set([
+  'search',
+  'collections',
+  'recommended',
+  'saved',
+  'closed',
+  'closedform',
+  'login',
+  'authwall',
+]);
+
+export function isValidLinkedInJobUrl(hostname, pathname) {
+  if (!isHostMatchingDomain(hostname, 'linkedin.com')) return false;
+  const rawPath = String(pathname || '').trim();
+  let decoded = rawPath.toLowerCase();
+  try {
+    decoded = decodeURIComponent(rawPath).toLowerCase();
+  } catch {
+    return false;
+  }
+  if (rawPath.includes('..') || decoded.includes('..') || rawPath.includes('\\')) return false;
+  const m = rawPath.match(LINKEDIN_JOB_VIEW_PATH_RE);
+  if (!m) return false;
+  let slug = m[1].toLowerCase();
+  try {
+    slug = decodeURIComponent(m[1]).toLowerCase();
+  } catch {
+    slug = m[1].toLowerCase();
+  }
+  return !LINKEDIN_NON_JOB_SLUGS.has(slug);
+}
+
 export function sanitizeEmail(raw) {
   if (!raw || typeof raw !== 'string') return '';
   const trimmed = raw.trim().replace(/[.,;:]+$/, '');
@@ -172,6 +205,40 @@ export function evaluateApplicationDestination(rawUrl, _companyName = '') {
 
   const { hostname, pathname, fullUrl } = details;
   const fullLower = `${hostname}${pathname}`;
+
+  if (/(?:^|[.-])linkedin(?:[.-]|$)/i.test(hostname) && !isHostMatchingDomain(hostname, 'linkedin.com')) {
+    return {
+      status: 'INVALID_URL',
+      isAllowed: false,
+      isSupported: false,
+      hostname,
+      fullUrl,
+      reason: 'Lookalike LinkedIn domain blocked',
+    };
+  }
+
+  if (pathname.includes('/closedform') || pathname.endsWith('/closed')) {
+    return {
+      status: 'CLOSED_FORM',
+      isAllowed: false,
+      isSupported: false,
+      hostname,
+      fullUrl,
+      reason: 'Closed application form',
+    };
+  }
+
+  if (isValidLinkedInJobUrl(hostname, pathname)) {
+    return {
+      status: 'SUPPORTED_ATS',
+      destinationType: 'ats_portal',
+      isAllowed: true,
+      isSupported: true,
+      hostname,
+      fullUrl,
+      reason: 'Verified LinkedIn Job Posting',
+    };
+  }
 
   if (
     hostname.includes('cabuddy') ||
